@@ -2,11 +2,14 @@
 
 Trang quản trị của NexusLive (WP6b, GĐ1) — React + TypeScript + Vite, **tách riêng** khỏi web người dùng `nexuslive-web`.
 GĐ1: duyệt / từ chối **đơn đăng ký Creator**. GĐ5 (WP8): **Báo cáo**, **Người dùng**, **Kênh**, **Buổi phát**, **Nhật ký**.
+GĐ6 (WP8): nhóm **Thanh toán** — **Rút tiền** và **Đơn cần xem lại**.
 
 Hợp đồng: TSD `nexuslive-be/docs/plans/technical/2026-10-13-gd01-identity-web-shell.md` (§3 S4/S6, §4.1, §6);
 Working Plan cùng tên §WP6b; spec NXL-D §3.4, §7.2, BR-D12/D13/D24, §13.1; NXL-00 §5 (mã lỗi), §7 (phiên).
 GĐ5: TSD `docs/plans/technical/2026-10-15-gd05-safety-notifications.md` (§4 S5–S7, §5.1, §5.3, §5.4, §6.5, §7), Working Plan
 cùng tên §WP8, spec NXL-F §3.9–§3.13, §8, §9, §13.5; brief design GĐ5 mục A0–A6; API catalog §6C.
+GĐ6: TSD `docs/plans/technical/2026-10-16-gd06-billing-subscriptions.md` v1.1 (§4 S5, S11, S12; §5.1–§5.2), Working Plan cùng
+tên §WP8, spec NXL-H §3.10; brief design GĐ6 mục A1–A3 (frame `13g`, `13h`); API catalog §6E.
 
 ## Vì sao là một app riêng (ADR-013)
 
@@ -78,6 +81,8 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
 | `/channels[/:id]?q=&status=` | Tra cứu kênh (UUID, tiền tố handle, tên chứa `q`), chi tiết (chủ kênh, đang live, báo cáo mở), lịch sử; Tạm ngưng / Mở lại kênh |
 | `/streams` | Buổi phát đang live (`GET /v1/streams?status=live`, gồm `INTERRUPTED`, 18+): thumbnail, kênh, danh mục, người xem, thời gian đã phát; Gỡ + "Xem ↗" |
 | `/audit-log?action=&resourceType=&resourceId=&actor=&from=&to=` | Nhật ký mới nhất trước; lọc hành động, loại / ID đối tượng, người thực hiện (`@username` được đổi sang id qua tra cứu người dùng, hoặc UUID), khoảng ngày (theo múi giờ máy: `from` = 0 giờ ngày đầu, `to` = 0 giờ ngày sau ngày cuối, không bao gồm); bấm dòng → mở rộng `metadata` |
+| `/payouts[/:id]?status=` | Yêu cầu rút tiền: tab Chờ duyệt (`REQUESTED`, mặc định, cũ nhất trước, kèm số chờ) / Đã chi trả / Bị từ chối / Tất cả; cột Số dư hiện tại (tab Chờ duyệt) đỏ khi thấp hơn số tiền. Panel: kênh (+ "Xem kênh" → `/channels/:id`), chủ kênh, mã `PO-…`, Số tiền yêu cầu / Số dư hiện tại / Khả dụng sau khi duyệt (+ cảnh báo số dư thấp), tài khoản nhận (số che `••••••6789`; **Hiện đầy đủ** → hộp xác nhận → `GET …/bank-account`, ghi audit mỗi lần, chỉ giữ trong panel đang mở; sao chép). **Duyệt — đã chi trả** (xác nhận, không lý do; hệ thống không chuyển tiền) · **Từ chối** (lý do 10–500). Đã xử lý → "Đã chi trả / Bị từ chối bởi @admin lúc … · Lý do" |
+| `/payments/review[/:invoice]?status=&q=` | Đơn cần xem lại (chỉ đọc), mới nhất trước: đơn trả muộn cho tier khác (`needsReview`) + đơn `FAILED AMOUNT_MISMATCH`; lọc Trạng thái (Tất cả / Thành công / Thất bại) và Mã đơn (tiền tố, chỉ chữ + số). Panel theo mã đơn: Đơn (mã + sao chép, loại, tier, kênh, số tiền, phương thức, tạo lúc, thanh toán lúc, lý do thất bại), Người mua (`@username` + "Xem người dùng"), ghi chú lý do |
 | `*` | 404 |
 
 - `409 INVALID_STATE` khi duyệt/từ chối → tải lại danh sách + chi tiết, toast "Đơn đã được xử lý".
@@ -99,6 +104,20 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
   mình"; khóa Admin `403` → "Không thể khóa tài khoản quản trị viên"; chat `details.target = PROTECTED`; `404` → tải lại;
   `409 INVALID_STATE` → "Báo cáo đã được xử lý" / "Buổi phát đã kết thúc hoặc không thể gỡ" / "đang bị cấm chat" + tải lại;
   còn lại theo `common:errors`.
+
+### Thanh toán GĐ6 — quy tắc chung
+
+- **Hỏi lại 30 s**: hàng đợi + chi tiết rút tiền, số chờ duyệt trên sidebar và tab (`/pending-count`), đơn cần xem lại.
+- billing trả `200` với trạng thái mới (không phải `202` như safety): duyệt / từ chối cập nhật panel ngay, tải lại hàng đợi, số
+  chờ và nhật ký. `409 INVALID_STATE` (Admin khác xử lý trước) → đóng hộp thoại, toast "Yêu cầu đã được xử lý", tải lại;
+  `reason = LENGTH|REQUIRED` ở lại hộp thoại; `404` → tải lại; xem số tài khoản `500` → "Không giải mã được thông tin ngân hàng."
+- billing chỉ gửi **id** người dùng (chủ kênh, người duyệt, người mua): `UserHandle` tra `GET /v1/admin/users/{id}` (identity),
+  cache 10 phút theo id, lỗi → `#1a2b3c4d`.
+- Nhật ký có nhãn cho mã audit của billing (`PAYOUT_*`, `PAYMENT_*`, `TIER_UPDATED`, `SUBSCRIPTION_*`) và loại `ORDER`,
+  `SUBSCRIPTION`, `TIER`, `PAYOUT`.
+- **Khoảng trống hợp đồng** (admin tự bù, chưa đổi backend): không có `GET /v1/admin/checkout-orders/{id}` → panel tìm theo mã
+  đơn (`q`) và giữ khi khớp chính xác; không lọc được `failureReason` → đơn lệch số tiền đọc qua `status=FAILED` (trang 50, bỏ
+  qua tối đa 4 trang không có đơn lệch) rồi lọc ở client, gộp với `needsReview=true` theo thời gian tạo.
 
 ## API đang dùng
 
@@ -122,6 +141,10 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
 | GET | `/v1/admin/audit-log?actorId=&action=&resourceType=&resourceId=&from=&to=&cursor=&limit=50` | Bearer (safety) |
 | DELETE · PUT | `/v1/chat/rooms/{streamId}/messages/{messageId}` · `/v1/channels/{channelId}/timeouts/{userId}` `{durationSec, reason}` · `/bans/{userId}` `{reason}` | Bearer (chat, Admin = mod mọi kênh) |
 | GET | `/v1/streams?status=live&limit=50` · `/v1/streams/{id}` · `/v1/categories` | — (stream, channel) |
+| GET | `/v1/admin/payouts?status=REQUESTED\|APPROVED\|REJECTED\|ALL&cursor=&limit=20` · `/pending-count` · `/{id}` | Bearer (billing) |
+| GET | `/v1/admin/payouts/{id}/bank-account` (audit `PAYOUT_BANK_INFO_VIEWED`, `no-store`) | Bearer (billing) |
+| POST | `/v1/admin/payouts/{id}/approve` · `/reject` `{reason}` → `200 AdminPayout` | Bearer (billing) |
+| GET | `/v1/admin/checkout-orders?needsReview=&status=&q=&cursor=&limit=` | Bearer (billing) |
 
 ## Thư viện
 
@@ -150,7 +173,7 @@ component ở `nexuslive-web`, chép lại sang đây và cập nhật ngày.
 
 ## Đa ngôn ngữ
 
-- `src/locales/<vi|en>/<common|auth|applications|reports|users|channels|streams|audit>.json`; **tiếng Việt là nguồn** (thêm key `vi` trước rồi dịch `en`) — G1-Q6: GĐ1 dịch cả hai.
+- `src/locales/<vi|en>/<common|auth|applications|reports|users|channels|streams|audit|payouts|paymentReview>.json`; **tiếng Việt là nguồn** (thêm key `vi` trước rồi dịch `en`) — G1-Q6: GĐ1 dịch cả hai.
 - Key được kiểm tra kiểu (`src/i18n/i18next.d.ts`); ngoài component (zod, ánh xạ lỗi) trả **key** `"ns:path"` và dịch bằng `useMessage()`.
 - Ngày giờ qua `src/lib/format.ts` (ngày sinh `YYYY-MM-DD` định dạng theo UTC để không lệch ngày theo múi giờ).
 - `pnpm test` kiểm tra `en` có đủ key của `vi` và giữ nguyên placeholder.
@@ -167,6 +190,7 @@ component ở `nexuslive-web`, chép lại sang đây và cập nhật ngày.
 | `src/components/admin/` | Khung trang quản trị dùng chung: `DataTable` (bàn phím ↑/↓/Home/End/Enter, chọn / mở rộng dòng, skeleton, lỗi, Tải thêm), `MasterDetail`, `DetailPanel`, `FilterBar`, `SearchForm` |
 | `src/features/admin-actions/` | API hành động Admin (safety + chat), `AdminActionDialog`, `ChoiceGroup`, ánh xạ lỗi, `useSettle`, `useApplying` |
 | `src/features/{reports,users,channels,streams,audit}/` | Năm trang GĐ5 |
+| `src/features/payouts/`, `src/features/payment-review/` | Hai trang GĐ6 (Rút tiền, Đơn cần xem lại) |
 | `src/i18n/`, `src/locales/` | i18next |
 | `e2e/` | Playwright |
 
@@ -190,6 +214,20 @@ component ở `nexuslive-web`, chép lại sang đây và cập nhật ngày.
    admin_takedown` → Nhật ký có Gỡ buổi phát. Bỏ qua khi máy không có ffmpeg.
 
 Chạy riêng: `pnpm e2e moderation`.
+
+`e2e/payouts.spec.ts` (GĐ6, stack có billing với `BILLING_PAYMENT_PROVIDER=fake`, `NXL_ENV=dev`; chạy riêng `pnpm e2e payouts`):
+
+- Chuẩn bị qua API: Creator mới (Mailpit, đơn được duyệt) → chờ 3 tier → viewer mới mua Tier 3 trên cổng giả (POST form tới
+  `checkout.actionUrl`, rồi `POST {E2E_BILLING_URL}/dev/fake-psp/{invoice}/pay`) → số dư Studio = 284.050 ₫.
+1. Creator xin rút 100.000 ₫ → badge sidebar → Rút tiền → mở yêu cầu → Hiện đầy đủ (xác nhận) thấy `0123456789` + ghi chú
+   audit → Từ chối kèm lý do → "Bị từ chối bởi @admin"; Studio thấy `REJECTED` + lý do; Nhật ký có Xem số tài khoản, Từ chối rút tiền.
+2. Creator xin rút 150.000 ₫ → Duyệt → "Đã chi trả bởi @admin"; Studio thấy `APPROVED`, số dư giảm 150.000 ₫; tab Đã chi trả
+   có dòng; Nhật ký có Duyệt rút tiền.
+3. Đơn cần xem lại: người mua tạo đơn Tier 1 rồi hủy, mua Tier 2, sau đó "Trả tiền" cho đơn Tier 1 trên cổng giả → đơn `PAID`
+   `needsReview` (TSD S5) → tìm theo mã đơn, panel hiện ghi chú trả muộn, không có nút. Lệch số tiền: gửi IPN sai số tiền tới
+   `/v1/webhooks/sepay` với `E2E_SEPAY_IPN_SECRET` (mặc định `dev-ipn-secret`); secret không khớp (`401`) → bỏ qua phần này.
+
+- Biến thêm: `E2E_BILLING_URL` (mặc định `http://localhost:8098`), `E2E_SEPAY_IPN_SECRET`.
 
 - Biến: `E2E_SEED_PASSWORD`, `E2E_MAILPIT_URL` (mặc định `http://localhost:8025`), `E2E_RTMP_URL`, `E2E_CHROMIUM_PATH` (dùng trình duyệt có sẵn).
 - Lần đầu: `pnpm exec playwright install chromium`.
