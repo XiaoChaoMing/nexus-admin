@@ -1,4 +1,5 @@
-import type { OrderQuery } from '@/features/payment-review/api/orders-api'
+import type { OrderQuery, ordersApi } from '@/features/payment-review/api/orders-api'
+import { isApiError } from '@/lib/api-error'
 import {
   REVIEW_STATUS_FILTERS,
   type AdminOrder,
@@ -47,22 +48,14 @@ export function receivedAt(order: Pick<AdminOrder, 'paidAt' | 'updatedAt' | 'sta
   return order.paidAt ?? (isAmountMismatch(order) ? order.updatedAt : null)
 }
 
-/**
- * One source of rows. billing filters `needsReview` and `status` but not `failureReason`, so the amount mismatches are
- * read as FAILED orders and narrowed here (contract gap noted in the README).
- */
-export type ReviewStream = { query: Omit<OrderQuery, 'cursor' | 'q'>; mismatchOnly: boolean }
+/** One source of rows: late payments for another tier (`needsReview`) or amount mismatches (`failureReason`). */
+export type ReviewStream = Omit<OrderQuery, 'cursor' | 'q'>
 
-const LATE_TIER_PAGE = 20
-/** FAILED also holds declines and errors: read bigger pages so a mismatch page is rarely empty. */
-const MISMATCH_PAGE = 50
+const REVIEW_PAGE = 20
 
 export function reviewStreams(status: ReviewStatusFilter): ReviewStream[] {
-  const lateTier: ReviewStream = {
-    query: { needsReview: true, statuses: status === 'PAID' ? ['PAID'] : undefined, limit: LATE_TIER_PAGE },
-    mismatchOnly: false,
-  }
-  const mismatch: ReviewStream = { query: { statuses: ['FAILED'], limit: MISMATCH_PAGE }, mismatchOnly: true }
+  const lateTier: ReviewStream = { needsReview: true, statuses: status === 'PAID' ? ['PAID'] : undefined, limit: REVIEW_PAGE }
+  const mismatch: ReviewStream = { statuses: ['FAILED'], failureReasons: ['AMOUNT_MISMATCH'], limit: REVIEW_PAGE }
 
   switch (status) {
     case 'PAID':
@@ -79,13 +72,7 @@ export type ReviewCursor = (string | null | false)[]
 
 export type ReviewPage = { items: AdminOrder[]; next: ReviewCursor | undefined }
 
-/** Pages of FAILED orders skipped in one go while looking for a mismatch, so a page is not empty by accident. */
-const MAX_SKIPPED_PAGES = 4
-
-/**
- * Next page of the merged list: one page of every stream that still has rows (mismatch stream skipping pages without
- * a mismatch), merged newest first, de-duplicated by id.
- */
+/** Next page of the merged list: one page of every stream that still has rows, merged newest first, de-duplicated by id. */
 export async function fetchReviewPage(
   streams: ReviewStream[],
   cursor: ReviewCursor,
@@ -94,16 +81,11 @@ export async function fetchReviewPage(
 ): Promise<ReviewPage> {
   const results = await Promise.all(
     streams.map(async (stream, i): Promise<{ items: AdminOrder[]; next: string | false }> => {
-      let at = cursor[i] ?? null
+      const at = cursor[i] ?? null
       if (at === false) return { items: [], next: false }
 
-      for (let skipped = 0; ; skipped++) {
-        const page = await fetchPage({ ...stream.query, q: q || undefined, cursor: at })
-        const items = stream.mismatchOnly ? page.items.filter(isAmountMismatch) : page.items
-        const next: string | false = page.nextCursor ?? false
-        if (items.length > 0 || next === false || skipped >= MAX_SKIPPED_PAGES) return { items, next }
-        at = next
-      }
+      const page = await fetchPage({ ...stream, q: q || undefined, cursor: at })
+      return { items: page.items, next: page.nextCursor ?? false }
     }),
   )
 
@@ -115,4 +97,23 @@ export async function fetchReviewPage(
   const next: ReviewCursor = results.map((r) => r.next)
 
   return { items, next: next.every((c) => c === false) ? undefined : next }
+}
+
+/**
+ * One order by invoice number: `GET /v1/admin/checkout-orders/{invoice}`. On 404 / 405 (also what a billing without that
+ * route answers) the list is asked instead, where a whole invoice number matches exactly.
+ */
+export async function findOrder(
+  invoice: string,
+  api: Pick<typeof ordersApi, 'get' | 'list'>,
+  signal?: AbortSignal,
+): Promise<AdminOrder | null> {
+  try {
+    return await api.get(invoice, signal)
+  } catch (err) {
+    if (!isApiError(err) || (err.status !== 404 && err.status !== 405)) throw err
+  }
+
+  const page = await api.list({ q: invoice, limit: 5 }, signal)
+  return page.items.find((o) => o.invoiceNumber.toUpperCase() === invoice.toUpperCase()) ?? null
 }

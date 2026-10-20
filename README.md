@@ -82,7 +82,7 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
 | `/streams` | Buổi phát đang live (`GET /v1/streams?status=live`, gồm `INTERRUPTED`, 18+): thumbnail, kênh, danh mục, người xem, thời gian đã phát; Gỡ + "Xem ↗" |
 | `/audit-log?action=&resourceType=&resourceId=&actor=&from=&to=` | Nhật ký mới nhất trước; lọc hành động, loại / ID đối tượng, người thực hiện (`@username` được đổi sang id qua tra cứu người dùng, hoặc UUID), khoảng ngày (theo múi giờ máy: `from` = 0 giờ ngày đầu, `to` = 0 giờ ngày sau ngày cuối, không bao gồm); bấm dòng → mở rộng `metadata` |
 | `/payouts[/:id]?status=` | Yêu cầu rút tiền: tab Chờ duyệt (`REQUESTED`, mặc định, cũ nhất trước, kèm số chờ) / Đã chi trả / Bị từ chối / Tất cả; cột Số dư hiện tại (tab Chờ duyệt) đỏ khi thấp hơn số tiền. Panel: kênh (+ "Xem kênh" → `/channels/:id`), chủ kênh, mã `PO-…`, Số tiền yêu cầu / Số dư hiện tại / Khả dụng sau khi duyệt (+ cảnh báo số dư thấp), tài khoản nhận (số che `••••••6789`; **Hiện đầy đủ** → hộp xác nhận → `GET …/bank-account`, ghi audit mỗi lần, chỉ giữ trong panel đang mở; sao chép). **Duyệt — đã chi trả** (xác nhận, không lý do; hệ thống không chuyển tiền) · **Từ chối** (lý do 10–500). Đã xử lý → "Đã chi trả / Bị từ chối bởi @admin lúc … · Lý do" |
-| `/payments/review[/:invoice]?status=&q=` | Đơn cần xem lại (chỉ đọc), mới nhất trước: đơn trả muộn cho tier khác (`needsReview`) + đơn `FAILED AMOUNT_MISMATCH`; lọc Trạng thái (Tất cả / Thành công / Thất bại) và Mã đơn (tiền tố, chỉ chữ + số). Panel theo mã đơn: Đơn (mã + sao chép, loại, tier, kênh, số tiền, phương thức, tạo lúc, thanh toán lúc, lý do thất bại), Người mua (`@username` + "Xem người dùng"), ghi chú lý do |
+| `/payments/review[/:invoice]?status=&q=` | Đơn cần xem lại (chỉ đọc), mới nhất trước: đơn trả muộn cho tier khác (`needsReview`) + đơn `FAILED AMOUNT_MISMATCH`; lọc Trạng thái (Tất cả / Thành công / Thất bại) và Mã đơn (đủ mã → khớp chính xác, ngắn hơn → tiền tố; chỉ chữ + số). Panel theo mã đơn: Đơn (mã + sao chép, loại, tier, kênh, số tiền, phương thức, tạo lúc, thanh toán lúc, lý do thất bại), Người mua (`@username` + "Xem người dùng"), ghi chú lý do |
 | `*` | 404 |
 
 - `409 INVALID_STATE` khi duyệt/từ chối → tải lại danh sách + chi tiết, toast "Đơn đã được xử lý".
@@ -115,9 +115,9 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
   cache 10 phút theo id, lỗi → `#1a2b3c4d`.
 - Nhật ký có nhãn cho mã audit của billing (`PAYOUT_*`, `PAYMENT_*`, `TIER_UPDATED`, `SUBSCRIPTION_*`) và loại `ORDER`,
   `SUBSCRIPTION`, `TIER`, `PAYOUT`.
-- **Khoảng trống hợp đồng** (admin tự bù, chưa đổi backend): không có `GET /v1/admin/checkout-orders/{id}` → panel tìm theo mã
-  đơn (`q`) và giữ khi khớp chính xác; không lọc được `failureReason` → đơn lệch số tiền đọc qua `status=FAILED` (trang 50, bỏ
-  qua tối đa 4 trang không có đơn lệch) rồi lọc ở client, gộp với `needsReview=true` theo thời gian tạo.
+- Đơn lệch số tiền đọc thẳng từ billing (`status=FAILED&failureReason=AMOUNT_MISMATCH`), gộp với `needsReview=true` theo
+  thời gian tạo. Panel đọc `GET /v1/admin/checkout-orders/{invoice}`; billing cũ chưa có route này (`404` / `405`) → hỏi danh
+  sách với `q` = mã đơn (khớp chính xác) rồi giữ khi đúng mã.
 
 ## API đang dùng
 
@@ -144,7 +144,7 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
 | GET | `/v1/admin/payouts?status=REQUESTED\|APPROVED\|REJECTED\|ALL&cursor=&limit=20` · `/pending-count` · `/{id}` | Bearer (billing) |
 | GET | `/v1/admin/payouts/{id}/bank-account` (audit `PAYOUT_BANK_INFO_VIEWED`, `no-store`) | Bearer (billing) |
 | POST | `/v1/admin/payouts/{id}/approve` · `/reject` `{reason}` → `200 AdminPayout` | Bearer (billing) |
-| GET | `/v1/admin/checkout-orders?needsReview=&status=&q=&cursor=&limit=` | Bearer (billing) |
+| GET | `/v1/admin/checkout-orders?needsReview=&status=&failureReason=&q=&cursor=&limit=` · `/{id \| invoice}` | Bearer (billing) |
 
 ## Thư viện
 

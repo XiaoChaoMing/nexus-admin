@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { OrderQuery } from '@/features/payment-review/api/orders-api'
 import {
   fetchReviewPage,
+  findOrder,
   isInvoicePrefix,
   parseReviewFilters,
   receivedAt,
@@ -10,6 +11,7 @@ import {
   reviewStreams,
 } from '@/features/payment-review/lib/review'
 import type { AdminOrder, OrderPage } from '@/features/payment-review/types'
+import { ApiError } from '@/lib/api-error'
 
 function order(id: string, overrides: Partial<AdminOrder> = {}): AdminOrder {
   return {
@@ -74,13 +76,13 @@ describe('why an order is listed', () => {
 })
 
 describe('reviewStreams', () => {
-  it('reads needs-review orders and FAILED orders narrowed to mismatches', () => {
-    expect(reviewStreams('ALL').map((s) => [s.query, s.mismatchOnly])).toEqual([
-      [{ needsReview: true, statuses: undefined, limit: 20 }, false],
-      [{ statuses: ['FAILED'], limit: 50 }, true],
+  it('reads needs-review orders and amount mismatches filtered by billing', () => {
+    expect(reviewStreams('ALL')).toEqual([
+      { needsReview: true, statuses: undefined, limit: 20 },
+      { statuses: ['FAILED'], failureReasons: ['AMOUNT_MISMATCH'], limit: 20 },
     ])
-    expect(reviewStreams('PAID')).toEqual([{ query: { needsReview: true, statuses: ['PAID'], limit: 20 }, mismatchOnly: false }])
-    expect(reviewStreams('FAILED')).toEqual([{ query: { statuses: ['FAILED'], limit: 50 }, mismatchOnly: true }])
+    expect(reviewStreams('PAID')).toEqual([{ needsReview: true, statuses: ['PAID'], limit: 20 }])
+    expect(reviewStreams('FAILED')).toEqual([{ statuses: ['FAILED'], failureReasons: ['AMOUNT_MISMATCH'], limit: 20 }])
   })
 })
 
@@ -89,25 +91,25 @@ describe('fetchReviewPage', () => {
 
   it('merges both streams newest first and stops when both are exhausted', async () => {
     const fetchPage = vi.fn(async (q: OrderQuery) =>
-      q.needsReview ? page([order('late', { createdAt: '2026-10-16T13:40:12Z' })]) : page([mismatch('mm', '2026-10-17T08:00:00Z'), declined('d')]),
+      q.needsReview ? page([order('late', { createdAt: '2026-10-16T13:40:12Z' })]) : page([mismatch('mm', '2026-10-17T08:00:00Z')]),
     )
     const result = await fetchReviewPage(reviewStreams('ALL'), [null, null], 'NXL', fetchPage)
 
     expect(result.items.map((o) => o.id)).toEqual(['mm', 'late'])
     expect(result.next).toBeUndefined()
     expect(fetchPage).toHaveBeenCalledWith(expect.objectContaining({ q: 'NXL', cursor: null }))
+    expect(fetchPage).toHaveBeenCalledWith(expect.objectContaining({ failureReasons: ['AMOUNT_MISMATCH'] }))
   })
 
-  it('skips FAILED pages without a mismatch and keeps each stream cursor', async () => {
-    const fetchPage = vi.fn(async (q: OrderQuery) => {
-      if (q.needsReview) return page([order('late')], 'late-2')
-      return q.cursor === 'f-2' ? page([mismatch('mm', '2026-10-10T00:00:00Z')], 'f-3') : page([declined('d1')], 'f-2')
-    })
+  it('keeps each stream cursor', async () => {
+    const fetchPage = vi.fn(async (q: OrderQuery) =>
+      q.needsReview ? page([order('late')], 'late-2') : page([mismatch('mm', '2026-10-10T00:00:00Z')], 'f-2'),
+    )
     const result = await fetchReviewPage(reviewStreams('ALL'), [null, null], '', fetchPage)
 
     expect(result.items.map((o) => o.id)).toEqual(['late', 'mm'])
-    expect(result.next).toEqual(['late-2', 'f-3'])
-    expect(fetchPage).toHaveBeenCalledTimes(3)
+    expect(result.next).toEqual(['late-2', 'f-2'])
+    expect(fetchPage).toHaveBeenCalledTimes(2)
   })
 
   it('does not ask an exhausted stream again and de-duplicates', async () => {
@@ -117,5 +119,30 @@ describe('fetchReviewPage', () => {
     expect(fetchPage).toHaveBeenCalledTimes(1)
     expect(result.items).toHaveLength(1)
     expect(result.next).toBeUndefined()
+  })
+})
+
+describe('findOrder', () => {
+  it('reads the order endpoint', async () => {
+    const api = { get: vi.fn(async () => order('a')), list: vi.fn() }
+
+    await expect(findOrder('NXLA', api)).resolves.toMatchObject({ id: 'a' })
+    expect(api.list).not.toHaveBeenCalled()
+  })
+
+  it('falls back to the list on 404 and matches the whole invoice number', async () => {
+    const api = {
+      get: vi.fn(async () => Promise.reject(new ApiError(404, 'NOT_FOUND', 'not found'))),
+      list: vi.fn(async () => ({ items: [order('ab'), order('a')], nextCursor: null })),
+    }
+
+    await expect(findOrder('nxla', api)).resolves.toMatchObject({ id: 'a' })
+    expect(api.list).toHaveBeenCalledWith({ q: 'nxla', limit: 5 }, undefined)
+  })
+
+  it('rethrows other errors', async () => {
+    const api = { get: vi.fn(async () => Promise.reject(new ApiError(503, 'SERVICE_UNAVAILABLE', 'down'))), list: vi.fn() }
+
+    await expect(findOrder('NXLA', api)).rejects.toMatchObject({ status: 503 })
   })
 })
