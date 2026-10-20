@@ -240,7 +240,8 @@ test('a payout request is rejected with a reason after viewing the audited accou
   await openPayoutRow(new RegExp(`^${escape(name)}, ${vnd(100_000)}, Chờ duyệt$`))
   await expect(page).toHaveURL(new RegExp(`/payouts/${payoutId}$`))
   const detail = page.getByTestId('payout-detail')
-  await expect(detail.getByText(`@${creator.channel.handle}`)).toBeVisible()
+  // The handle may equal the owner's username (also shown as a link), so take the channel line.
+  await expect(detail.getByText(`@${creator.channel.handle}`).first()).toBeVisible()
   await expect(detail.getByRole('link', { name: `@${creator.username}` })).toBeVisible()
   await expect(detail.getByText('••••••6789')).toBeVisible()
 

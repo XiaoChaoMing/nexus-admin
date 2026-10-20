@@ -145,12 +145,16 @@ test('a report is resolved by locking the reported user, who can no longer sign 
   const reporter = await register('e2erep')
   const offender = await register('e2eoff')
 
-  const filed = await api.post('/v1/reports', {
-    headers: bearer(reporter.token),
-    data: { targetType: 'USER', targetId: offender.id, reason: 'HARASSMENT', note: 'Playwright: quấy rối trong chat' },
-  })
-  expect(filed.status(), await filed.text()).toBe(201)
-  const reportId = (await filed.json()).data.id as string
+  // safety learns about the new account from identity's event: until then the target is NOT_FOUND.
+  let reportId = ''
+  await expect(async () => {
+    const filed = await api.post('/v1/reports', {
+      headers: bearer(reporter.token),
+      data: { targetType: 'USER', targetId: offender.id, reason: 'HARASSMENT', note: 'Playwright: quấy rối trong chat' },
+    })
+    expect(filed.status(), await filed.text()).toBe(201)
+    reportId = (await filed.json()).data.id as string
+  }).toPass({ timeout: 15_000 })
 
   // Queue: sidebar → Báo cáo, narrowed to user reports for harassment (oldest first, so maybe behind "Tải thêm").
   await page.getByRole('navigation', { name: 'Điều hướng quản trị' }).getByRole('link', { name: /^Báo cáo/ }).click()
@@ -243,9 +247,13 @@ test('a live stream is taken down', async () => {
   test.skip(spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status !== 0, 'ffmpeg is needed to go live')
 
   const creator = await creatorWithChannel('e2etd')
-  const studio = await api.get('/v1/studio/stream', { headers: bearer(creator.token) })
-  expect(studio.status()).toBe(200)
-  const settings = (await studio.json()).data.settings as { language?: string }
+  // stream-svc learns about the channel from channel-svc's event: until then Studio answers NOT_CREATOR.
+  let settings: { language?: string } = {}
+  await expect(async () => {
+    const studio = await api.get('/v1/studio/stream', { headers: bearer(creator.token) })
+    expect(studio.status(), await studio.text()).toBe(200)
+    settings = (await studio.json()).data.settings as { language?: string }
+  }).toPass({ timeout: 15_000 })
   const title = `E2E gỡ ${creator.username}`
   const put = await api.put('/v1/studio/stream', {
     headers: bearer(creator.token),
