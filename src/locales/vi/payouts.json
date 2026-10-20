@@ -1,0 +1,93 @@
+{
+  "title": "Yêu cầu rút tiền",
+  "subtitle": "Duyệt là ghi nhận bạn đã chi trả thủ công — hệ thống không chuyển tiền. Danh sách tự làm mới mỗi 30 giây.",
+  "status": {
+    "REQUESTED": "Chờ duyệt",
+    "APPROVED": "Đã chi trả",
+    "REJECTED": "Bị từ chối"
+  },
+  "tab": {
+    "label": "Trạng thái yêu cầu",
+    "REQUESTED": "Chờ duyệt",
+    "REQUESTED_count": "Chờ duyệt ({{count}})",
+    "APPROVED": "Đã chi trả",
+    "REJECTED": "Bị từ chối",
+    "ALL": "Tất cả"
+  },
+  "table": {
+    "caption": "Yêu cầu rút tiền. Dùng phím mũi tên để di chuyển, Enter để mở chi tiết.",
+    "channel": "Kênh",
+    "amount": "Số tiền",
+    "bank": "Ngân hàng",
+    "balance": "Số dư hiện tại",
+    "underfunded": "thấp hơn số tiền yêu cầu",
+    "createdAt": "Ngày yêu cầu",
+    "status": "Trạng thái",
+    "reviewer": "Người xử lý",
+    "rowLabel": "{{channel}}, {{amount}}, {{status}}",
+    "emptyRequested": "Không có yêu cầu rút tiền nào chờ duyệt.",
+    "empty": "Không có yêu cầu phù hợp.",
+    "loadError": "Không tải được danh sách.",
+    "end": "Đã hiện tất cả."
+  },
+  "detail": {
+    "label": "Chi tiết yêu cầu rút tiền",
+    "placeholder": "Chọn một yêu cầu trong danh sách để xem chi tiết.",
+    "notFound": "Không tìm thấy yêu cầu này.",
+    "loadError": "Không tải được yêu cầu.",
+    "requestedAt": "Yêu cầu lúc {{time}}",
+    "channel": "Kênh",
+    "viewChannel": "Xem kênh",
+    "owner": "Chủ kênh",
+    "code": "Mã yêu cầu",
+    "money": "Số tiền",
+    "amount": "Số tiền yêu cầu",
+    "balance": "Số dư hiện tại",
+    "availableAfter": "Khả dụng sau khi duyệt",
+    "available": "Khả dụng",
+    "underfunded": "Số dư hiện tại thấp hơn số tiền yêu cầu (có giao dịch bị hủy sau khi gửi yêu cầu).",
+    "account": "Tài khoản nhận",
+    "bank": "Ngân hàng",
+    "accountName": "Chủ tài khoản",
+    "accountNumber": "Số tài khoản"
+  },
+  "bank": {
+    "reveal": "Hiện đầy đủ",
+    "confirmTitle": "Hiện đầy đủ số tài khoản?",
+    "confirmBody": "Số tài khoản đầy đủ chỉ dùng để chuyển khoản thủ công. Mỗi lần xem được ghi vào nhật ký quản trị kèm tên bạn.",
+    "confirm": "Hiện số tài khoản",
+    "audited": "Lần xem này đã được ghi vào nhật ký.",
+    "decryptError": "Không giải mã được thông tin ngân hàng.",
+    "copy": "Sao chép số tài khoản",
+    "copied": "Đã sao chép số tài khoản",
+    "copyFailed": "Không sao chép được. Hãy chọn và sao chép thủ công."
+  },
+  "dialog": {
+    "audit": "Thao tác được ghi vào nhật ký quản trị kèm tên bạn."
+  },
+  "approve": {
+    "action": "Duyệt — đã chi trả",
+    "title": "Duyệt yêu cầu rút {{amount}} của {{name}}?",
+    "body": "Hãy chắc chắn bạn đã (hoặc sẽ) chuyển khoản thủ công tới {{bank}}. Số dư kênh giảm {{amount}}. Không thể hoàn tác.",
+    "underfunded": "Số dư hiện tại chỉ còn {{balance}}: sau khi duyệt số dư kênh sẽ âm.",
+    "confirm": "Duyệt",
+    "success": "Đã duyệt yêu cầu rút tiền"
+  },
+  "reject": {
+    "action": "Từ chối",
+    "title": "Từ chối yêu cầu rút {{amount}} của {{name}}?",
+    "body": "Số tiền trở lại số dư khả dụng của kênh. Creator thấy lý do trong Studio.",
+    "confirm": "Từ chối",
+    "success": "Đã từ chối yêu cầu rút tiền"
+  },
+  "decision": {
+    "approvedBy": "Đã chi trả bởi",
+    "rejectedBy": "Bị từ chối bởi",
+    "at": "lúc {{time}}",
+    "reason": "Lý do: {{reason}}"
+  },
+  "errors": {
+    "alreadyProcessed": "Yêu cầu đã được xử lý",
+    "notFound": "Yêu cầu không còn tồn tại."
+  }
+}

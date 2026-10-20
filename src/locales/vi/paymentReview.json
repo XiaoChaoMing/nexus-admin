@@ -1,0 +1,85 @@
+{
+  "title": "Đơn cần xem lại",
+  "subtitle": "Đơn đã nhận tiền nhưng chưa áp được vào subscription. Chỉ để tra cứu — xử lý ngoài hệ thống (liên hệ người mua, hoàn tiền thủ công).",
+  "status": {
+    "PENDING": "Đang chờ",
+    "PAID": "Thành công",
+    "CANCELLED": "Đã hủy",
+    "FAILED": "Thất bại",
+    "EXPIRED": "Hết hạn",
+    "VOIDED": "Giao dịch bị hủy"
+  },
+  "kind": {
+    "NEW": "Mua mới",
+    "RENEW": "Gia hạn"
+  },
+  "method": {
+    "BANK_TRANSFER": "VietQR chuyển khoản",
+    "NAPAS_BANK_TRANSFER": "NAPAS QR",
+    "CARD": "Thẻ quốc tế",
+    "none": "Chọn trên trang SePay"
+  },
+  "failureReason": {
+    "CANCELLED_BY_USER": "Người mua hủy",
+    "DECLINED": "Bị từ chối",
+    "EXPIRED": "Hết hạn",
+    "AMOUNT_MISMATCH": "Số tiền không khớp",
+    "PROVIDER_ERROR": "Lỗi cổng thanh toán",
+    "UNKNOWN": "Không rõ"
+  },
+  "filter": {
+    "label": "Lọc đơn",
+    "status": "Trạng thái",
+    "statusOption": {
+      "ALL": "Tất cả",
+      "PAID": "Thành công",
+      "FAILED": "Thất bại"
+    },
+    "invoice": "Mã đơn",
+    "invoicePlaceholder": "Mã đơn",
+    "invoiceInvalid": "Mã đơn chỉ gồm chữ và số.",
+    "clear": "Xóa bộ lọc"
+  },
+  "table": {
+    "caption": "Đơn cần xem lại, mới nhất trước. Dùng phím mũi tên để di chuyển, Enter để mở chi tiết.",
+    "invoice": "Mã đơn",
+    "buyer": "Người mua",
+    "channel": "Kênh",
+    "tier": "Tier của đơn",
+    "amount": "Số tiền",
+    "status": "Trạng thái",
+    "paidAt": "Thanh toán lúc",
+    "rowLabel": "Đơn {{invoice}}, {{status}}",
+    "empty": "Không có đơn nào cần xem lại.",
+    "emptyFiltered": "Không có đơn phù hợp.",
+    "loadError": "Không tải được danh sách.",
+    "end": "Đã hiện tất cả."
+  },
+  "detail": {
+    "label": "Chi tiết đơn",
+    "placeholder": "Chọn một đơn trong danh sách để xem chi tiết.",
+    "notFound": "Không tìm thấy đơn này trong danh sách cần xem lại.",
+    "loadError": "Không tải được đơn.",
+    "order": "Đơn",
+    "invoice": "Mã đơn",
+    "copy": "Sao chép mã đơn",
+    "copied": "Đã sao chép mã đơn",
+    "copyFailed": "Không sao chép được. Hãy chọn và sao chép thủ công.",
+    "kind": "Loại",
+    "tier": "Tier",
+    "channel": "Kênh",
+    "amount": "Số tiền",
+    "method": "Phương thức",
+    "createdAt": "Tạo lúc",
+    "paidAt": "Thanh toán lúc",
+    "failureReason": "Lý do thất bại",
+    "pspRef": "Mã giao dịch SePay",
+    "buyer": "Người mua",
+    "viewUser": "Xem người dùng",
+    "readOnly": "Chỉ đọc — không có hành động trong hệ thống."
+  },
+  "note": {
+    "lateTier": "Đơn này được trả muộn cho tier khác với subscription hiện tại của người mua.",
+    "amountMismatch": "Cổng thanh toán báo số tiền khác với đơn. Liên hệ người mua kèm mã đơn để xử lý thủ công."
+  }
+}

@@ -12,7 +12,12 @@
     "streams": "Streams",
     "auditLog": "Audit log",
     "openReports_one": "{{count}} new report",
-    "openReports_other": "{{count}} new reports"
+    "openReports_other": "{{count}} new reports",
+    "billingGroup": "Payments",
+    "payouts": "Payouts",
+    "paymentReview": "Orders to review",
+    "pendingPayouts_one": "{{count}} pending payout",
+    "pendingPayouts_other": "{{count}} pending payouts"
   },
   "topBar": {
     "signedInAs": "Signed in as {{name}}",

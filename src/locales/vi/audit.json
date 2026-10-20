@@ -53,7 +53,11 @@
     "STREAM": "Buổi phát",
     "MESSAGE": "Tin nhắn",
     "REPORT": "Báo cáo",
-    "CREATOR_APPLICATION": "Đơn Creator"
+    "CREATOR_APPLICATION": "Đơn Creator",
+    "ORDER": "Đơn thanh toán",
+    "SUBSCRIPTION": "Subscription",
+    "TIER": "Tier",
+    "PAYOUT": "Yêu cầu rút tiền"
   },
   "action": {
     "CHAT_DELETE": "Xóa tin",
@@ -82,6 +86,19 @@
     "PASSWORD_RESET": "Đặt lại mật khẩu",
     "ACCOUNT_TEMP_LOCKED": "Khóa tạm do đăng nhập sai",
     "REFRESH_REUSE": "Dùng lại refresh token",
-    "ADMIN_PROMOTED": "Nâng quyền quản trị"
+    "ADMIN_PROMOTED": "Nâng quyền quản trị",
+    "PAYOUT_REQUESTED": "Yêu cầu rút tiền",
+    "PAYOUT_APPROVED": "Duyệt rút tiền",
+    "PAYOUT_REJECTED": "Từ chối rút tiền",
+    "PAYOUT_BANK_INFO_VIEWED": "Xem số tài khoản",
+    "PAYMENT_CAPTURED": "Nhận thanh toán",
+    "PAYMENT_AMOUNT_MISMATCH": "Thanh toán lệch số tiền",
+    "PAYMENT_NEEDS_REVIEW": "Đơn cần xem lại",
+    "PAYMENT_VOIDED": "Giao dịch bị hủy",
+    "PAYMENT_VOID_IGNORED": "Bỏ qua lệnh hủy giao dịch",
+    "PAYMENT_RECONCILE_MISMATCH": "Đối soát lệch",
+    "TIER_UPDATED": "Sửa tier",
+    "SUBSCRIPTION_CANCELLED": "Tắt nhắc gia hạn",
+    "SUBSCRIPTION_RESUMED": "Bật lại nhắc gia hạn"
   }
 }

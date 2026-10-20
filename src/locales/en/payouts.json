@@ -1,0 +1,93 @@
+{
+  "title": "Payout requests",
+  "subtitle": "Approving records that you paid out by hand — the system moves no money. The list refreshes every 30 seconds.",
+  "status": {
+    "REQUESTED": "Pending",
+    "APPROVED": "Paid out",
+    "REJECTED": "Rejected"
+  },
+  "tab": {
+    "label": "Request status",
+    "REQUESTED": "Pending",
+    "REQUESTED_count": "Pending ({{count}})",
+    "APPROVED": "Paid out",
+    "REJECTED": "Rejected",
+    "ALL": "All"
+  },
+  "table": {
+    "caption": "Payout requests. Use the arrow keys to move, Enter to open the details.",
+    "channel": "Channel",
+    "amount": "Amount",
+    "bank": "Bank",
+    "balance": "Current balance",
+    "underfunded": "below the requested amount",
+    "createdAt": "Requested",
+    "status": "Status",
+    "reviewer": "Handled by",
+    "rowLabel": "{{channel}}, {{amount}}, {{status}}",
+    "emptyRequested": "No payout requests waiting for review.",
+    "empty": "No matching requests.",
+    "loadError": "Couldn't load the list.",
+    "end": "That's everything."
+  },
+  "detail": {
+    "label": "Payout request details",
+    "placeholder": "Select a request in the list to see its details.",
+    "notFound": "This request was not found.",
+    "loadError": "Couldn't load the request.",
+    "requestedAt": "Requested at {{time}}",
+    "channel": "Channel",
+    "viewChannel": "View channel",
+    "owner": "Channel owner",
+    "code": "Request code",
+    "money": "Amount",
+    "amount": "Requested amount",
+    "balance": "Current balance",
+    "availableAfter": "Available after approval",
+    "available": "Available",
+    "underfunded": "The current balance is lower than the requested amount (a transaction was voided after the request).",
+    "account": "Receiving account",
+    "bank": "Bank",
+    "accountName": "Account holder",
+    "accountNumber": "Account number"
+  },
+  "bank": {
+    "reveal": "Show full number",
+    "confirmTitle": "Show the full account number?",
+    "confirmBody": "The full number is only for the manual transfer. Every view is written to the admin audit log with your name.",
+    "confirm": "Show account number",
+    "audited": "This view has been written to the audit log.",
+    "decryptError": "Couldn't decrypt the bank details.",
+    "copy": "Copy account number",
+    "copied": "Account number copied",
+    "copyFailed": "Couldn't copy. Select and copy it manually."
+  },
+  "dialog": {
+    "audit": "The action is written to the admin audit log with your name."
+  },
+  "approve": {
+    "action": "Approve — paid out",
+    "title": "Approve the {{amount}} payout of {{name}}?",
+    "body": "Make sure you have transferred (or will transfer) the money by hand to {{bank}}. The channel balance drops by {{amount}}. This cannot be undone.",
+    "underfunded": "The current balance is only {{balance}}: the channel balance will be negative after approval.",
+    "confirm": "Approve",
+    "success": "Payout request approved"
+  },
+  "reject": {
+    "action": "Reject",
+    "title": "Reject the {{amount}} payout of {{name}}?",
+    "body": "The amount returns to the channel's available balance. The creator sees the reason in Studio.",
+    "confirm": "Reject",
+    "success": "Payout request rejected"
+  },
+  "decision": {
+    "approvedBy": "Paid out by",
+    "rejectedBy": "Rejected by",
+    "at": "at {{time}}",
+    "reason": "Reason: {{reason}}"
+  },
+  "errors": {
+    "alreadyProcessed": "The request has already been handled",
+    "notFound": "The request no longer exists."
+  }
+}

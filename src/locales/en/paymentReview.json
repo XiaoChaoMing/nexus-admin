@@ -1,0 +1,85 @@
+{
+  "title": "Orders to review",
+  "subtitle": "Orders whose money arrived but could not be applied to a subscription. For lookup only — handle them outside the system (contact the buyer, refund by hand).",
+  "status": {
+    "PENDING": "Pending",
+    "PAID": "Paid",
+    "CANCELLED": "Cancelled",
+    "FAILED": "Failed",
+    "EXPIRED": "Expired",
+    "VOIDED": "Voided"
+  },
+  "kind": {
+    "NEW": "New purchase",
+    "RENEW": "Renewal"
+  },
+  "method": {
+    "BANK_TRANSFER": "VietQR bank transfer",
+    "NAPAS_BANK_TRANSFER": "NAPAS QR",
+    "CARD": "International card",
+    "none": "Chosen on the SePay page"
+  },
+  "failureReason": {
+    "CANCELLED_BY_USER": "Cancelled by the buyer",
+    "DECLINED": "Declined",
+    "EXPIRED": "Expired",
+    "AMOUNT_MISMATCH": "Amount mismatch",
+    "PROVIDER_ERROR": "Payment gateway error",
+    "UNKNOWN": "Unknown"
+  },
+  "filter": {
+    "label": "Filter orders",
+    "status": "Status",
+    "statusOption": {
+      "ALL": "All",
+      "PAID": "Paid",
+      "FAILED": "Failed"
+    },
+    "invoice": "Order code",
+    "invoicePlaceholder": "Order code",
+    "invoiceInvalid": "Order codes contain letters and digits only.",
+    "clear": "Clear filters"
+  },
+  "table": {
+    "caption": "Orders to review, newest first. Use the arrow keys to move, Enter to open the details.",
+    "invoice": "Order code",
+    "buyer": "Buyer",
+    "channel": "Channel",
+    "tier": "Order tier",
+    "amount": "Amount",
+    "status": "Status",
+    "paidAt": "Paid at",
+    "rowLabel": "Order {{invoice}}, {{status}}",
+    "empty": "No orders to review.",
+    "emptyFiltered": "No matching orders.",
+    "loadError": "Couldn't load the list.",
+    "end": "That's everything."
+  },
+  "detail": {
+    "label": "Order details",
+    "placeholder": "Select an order in the list to see its details.",
+    "notFound": "This order is not among the orders to review.",
+    "loadError": "Couldn't load the order.",
+    "order": "Order",
+    "invoice": "Order code",
+    "copy": "Copy order code",
+    "copied": "Order code copied",
+    "copyFailed": "Couldn't copy. Select and copy it manually.",
+    "kind": "Type",
+    "tier": "Tier",
+    "channel": "Channel",
+    "amount": "Amount",
+    "method": "Method",
+    "createdAt": "Created at",
+    "paidAt": "Paid at",
+    "failureReason": "Failure reason",
+    "pspRef": "SePay transaction",
+    "buyer": "Buyer",
+    "viewUser": "View user",
+    "readOnly": "Read-only — there are no actions in the system."
+  },
+  "note": {
+    "lateTier": "This order was paid late for a different tier than the buyer's current subscription.",
+    "amountMismatch": "The payment gateway reported an amount that differs from the order. Contact the buyer with the order code to resolve it by hand."
+  }
+}

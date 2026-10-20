@@ -48,10 +48,24 @@ export const AUDIT_ACTIONS = [
   'ACCOUNT_TEMP_LOCKED',
   'REFRESH_REUSE',
   'ADMIN_PROMOTED',
+  // GĐ6 billing-svc
+  'PAYOUT_REQUESTED',
+  'PAYOUT_APPROVED',
+  'PAYOUT_REJECTED',
+  'PAYOUT_BANK_INFO_VIEWED',
+  'PAYMENT_CAPTURED',
+  'PAYMENT_AMOUNT_MISMATCH',
+  'PAYMENT_NEEDS_REVIEW',
+  'PAYMENT_VOIDED',
+  'PAYMENT_VOID_IGNORED',
+  'PAYMENT_RECONCILE_MISMATCH',
+  'TIER_UPDATED',
+  'SUBSCRIPTION_CANCELLED',
+  'SUBSCRIPTION_RESUMED',
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
-export const RESOURCE_TYPES = ['USER', 'CHANNEL', 'STREAM', 'MESSAGE', 'REPORT', 'CREATOR_APPLICATION'] as const
+export const RESOURCE_TYPES = ['USER', 'CHANNEL', 'STREAM', 'MESSAGE', 'REPORT', 'CREATOR_APPLICATION', 'ORDER', 'SUBSCRIPTION', 'TIER', 'PAYOUT'] as const
 export type ResourceType = (typeof RESOURCE_TYPES)[number]
 
 /** Filters of /audit-log as typed by the admin (dates are local calendar days, `to` inclusive). */

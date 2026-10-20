@@ -11,7 +11,11 @@
     "channels": "Kênh",
     "streams": "Buổi phát",
     "auditLog": "Nhật ký",
-    "openReports_other": "{{count}} báo cáo mới"
+    "openReports_other": "{{count}} báo cáo mới",
+    "billingGroup": "Thanh toán",
+    "payouts": "Rút tiền",
+    "paymentReview": "Đơn cần xem lại",
+    "pendingPayouts_other": "{{count}} yêu cầu chờ duyệt"
   },
   "topBar": {
     "signedInAs": "Đang đăng nhập: {{name}}",

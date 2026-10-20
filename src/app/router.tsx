@@ -5,6 +5,8 @@ import { CreatorApplicationsPage } from '@/features/applications/components/crea
 import { AuditLogPage } from '@/features/audit/components/audit-log-page'
 import { ChannelsPage } from '@/features/channels/components/channels-page'
 import { ReportsPage } from '@/features/reports/components/reports-page'
+import { PaymentReviewPage } from '@/features/payment-review/components/payment-review-page'
+import { PayoutsPage } from '@/features/payouts/components/payouts-page'
 import { LoginPage } from '@/features/session/components/login-page'
 import { GuestOnly, RequireAdmin } from '@/features/session/components/route-guards'
 import { HOME } from '@/features/session/lib/return-to'
@@ -33,6 +35,10 @@ export const router = createBrowserRouter([
           { path: '/channels/:id', element: <ChannelsPage /> },
           { path: '/streams', element: <StreamsPage /> },
           { path: '/audit-log', element: <AuditLogPage /> },
+          { path: '/payouts', element: <PayoutsPage /> },
+          { path: '/payouts/:id', element: <PayoutsPage /> },
+          { path: '/payments/review', element: <PaymentReviewPage /> },
+          { path: '/payments/review/:invoice', element: <PaymentReviewPage /> },
         ],
       },
     ],

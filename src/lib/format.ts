@@ -52,3 +52,33 @@ export function formatElapsed(totalSeconds: number): string {
 export function formatCount(value: number, locale = currentLocale()): string {
   return new Intl.NumberFormat(locale).format(value)
 }
+
+/** Day and month with the time, for table cells ("16/10 · 20:30"). */
+export function formatShortDateTime(iso: string | null, locale = currentLocale()): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  // vi-VN writes "16-10" for day + month alone; keep the locale's order with a slash ("16/10", "10/16").
+  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' })
+    .formatToParts(date)
+    .filter((p) => p.type === 'day' || p.type === 'month')
+    .map((p) => p.value)
+    .join('/')
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)
+
+  return `${day} · ${time}`
+}
+
+/** Time first, then the full date, as the GĐ6 panels write it ("20:30, 16/10/2026"; with seconds "20:40:12, 16/10/2026"). */
+export function formatTimeDate(iso: string | null, { seconds = false } = {}, locale = currentLocale()): string {
+  if (!iso) return ''
+  const date = new Date(iso)
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: seconds ? '2-digit' : undefined,
+    hourCycle: 'h23',
+  }).format(date)
+  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+
+  return `${time}, ${day}`
+}
