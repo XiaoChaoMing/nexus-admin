@@ -17,6 +17,7 @@
     "MESSAGE": "Message",
     "USER": "User",
     "STREAM": "Stream",
+    "VOD": "Video",
     "CHANNEL": "Channel"
   },
   "reason": {
@@ -73,11 +74,13 @@
   "target": {
     "openWatch": "Open watch page",
     "openProfile": "Open profile",
+    "openVideo": "Open video page",
     "viewUser": "View user",
-    "viewOwner": "View owner"
+    "viewOwner": "View owner",
+    "viewChannel": "View channel"
   },
   "evidence": {
-    "notForTarget": "Stream and channel reports carry no chat messages.",
+    "notForTarget": "Stream, video and channel reports carry no chat messages.",
     "unavailableTitle": "Messages unavailable",
     "unavailableBody": "The chat service did not answer when the report was filed.",
     "none": "No messages attached.",
@@ -98,6 +101,7 @@
       "SUSPEND_CHANNEL": "Channel suspended",
       "RESTORE_CHANNEL": "Channel restored",
       "TAKEDOWN_STREAM": "Stream taken down",
+      "TAKEDOWN_VOD": "Video taken down",
       "CHAT_TIMEOUT": "Chat timeout",
       "CHAT_UNTIMEOUT": "Chat timeout lifted",
       "CHAT_BAN": "Chat ban",
@@ -132,7 +136,8 @@
       "BAN": "Ban from the channel chat",
       "LOCK_USER": "Lock the account",
       "SUSPEND_CHANNEL": "Suspend the channel",
-      "TAKEDOWN_STREAM": "Take the stream down"
+      "TAKEDOWN_STREAM": "Take the stream down",
+      "TAKEDOWN_VOD": "Take the video down"
     },
     "choiceHint": {
       "NONE": "Only close the report as a violation.",
@@ -141,7 +146,8 @@
       "BAN": "They cannot chat in this channel until unbanned.",
       "LOCK_USER": "Signed out everywhere and disconnected from chat.",
       "SUSPEND_CHANNEL": "Ends the broadcast, chat read-only, channel hidden; no end date.",
-      "TAKEDOWN_STREAM": "Ends the broadcast and deletes the replay."
+      "TAKEDOWN_STREAM": "Ends the broadcast and deletes the replay.",
+      "TAKEDOWN_VOD": "Removes the video from the channel; viewers can no longer open it and its files are deleted."
     }
   },
   "dismiss": {
@@ -155,6 +161,7 @@
   },
   "errors": {
     "alreadyClosed": "The report has already been handled",
-    "actionAppliedNotClosed": "The action was applied but the report could not be closed: {{error}}"
+    "actionAppliedNotClosed": "The action was applied but the report could not be closed: {{error}}",
+    "vodGone": "The video has already been deleted."
   }
 }

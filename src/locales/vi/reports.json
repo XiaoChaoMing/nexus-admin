@@ -17,6 +17,7 @@
     "MESSAGE": "Tin nhắn",
     "USER": "Người dùng",
     "STREAM": "Buổi phát",
+    "VOD": "Video",
     "CHANNEL": "Kênh"
   },
   "reason": {
@@ -72,11 +73,13 @@
   "target": {
     "openWatch": "Mở trang xem",
     "openProfile": "Mở hồ sơ",
+    "openVideo": "Mở trang video",
     "viewUser": "Xem người dùng",
-    "viewOwner": "Xem chủ kênh"
+    "viewOwner": "Xem chủ kênh",
+    "viewChannel": "Xem kênh"
   },
   "evidence": {
-    "notForTarget": "Báo cáo buổi phát và kênh không kèm tin nhắn chat.",
+    "notForTarget": "Báo cáo buổi phát, video và kênh không kèm tin nhắn chat.",
     "unavailableTitle": "Không lấy được tin nhắn",
     "unavailableBody": "Hệ thống chat không phản hồi khi tạo báo cáo.",
     "none": "Không có tin nhắn đính kèm.",
@@ -96,6 +99,7 @@
       "SUSPEND_CHANNEL": "Tạm ngưng kênh",
       "RESTORE_CHANNEL": "Mở lại kênh",
       "TAKEDOWN_STREAM": "Gỡ buổi phát",
+      "TAKEDOWN_VOD": "Gỡ video",
       "CHAT_TIMEOUT": "Timeout chat",
       "CHAT_UNTIMEOUT": "Gỡ timeout chat",
       "CHAT_BAN": "Cấm chat",
@@ -128,7 +132,8 @@
       "BAN": "Cấm chat trong kênh",
       "LOCK_USER": "Khóa tài khoản",
       "SUSPEND_CHANNEL": "Tạm ngưng kênh",
-      "TAKEDOWN_STREAM": "Gỡ buổi phát"
+      "TAKEDOWN_STREAM": "Gỡ buổi phát",
+      "TAKEDOWN_VOD": "Gỡ video"
     },
     "choiceHint": {
       "NONE": "Chỉ đóng báo cáo là có vi phạm.",
@@ -137,7 +142,8 @@
       "BAN": "Người này không chat được trong kênh cho tới khi bỏ cấm.",
       "LOCK_USER": "Đăng xuất khỏi mọi thiết bị, ngắt khỏi chat.",
       "SUSPEND_CHANNEL": "Kết thúc buổi phát, chat chỉ đọc, ẩn kênh; không thời hạn.",
-      "TAKEDOWN_STREAM": "Kết thúc buổi phát và xóa bản xem lại."
+      "TAKEDOWN_STREAM": "Kết thúc buổi phát và xóa bản xem lại.",
+      "TAKEDOWN_VOD": "Xóa video khỏi kênh; người xem không mở được nữa và tệp video bị xóa."
     }
   },
   "dismiss": {
@@ -150,6 +156,7 @@
   },
   "errors": {
     "alreadyClosed": "Báo cáo đã được xử lý",
-    "actionAppliedNotClosed": "Hành động đã được áp dụng nhưng chưa đóng được báo cáo: {{error}}"
+    "actionAppliedNotClosed": "Hành động đã được áp dụng nhưng chưa đóng được báo cáo: {{error}}",
+    "vodGone": "Video đã bị xóa."
   }
 }
