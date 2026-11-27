@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { FlagIcon, MessageSquareTextIcon, RadioTowerIcon, TvIcon, UserIcon, type LucideIcon } from 'lucide-react'
+import { FilmIcon, FlagIcon, MessageSquareTextIcon, RadioTowerIcon, TvIcon, UserIcon, type LucideIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import type { AdminReport, ReportStatus, TargetType } from '@/features/reports/types'
@@ -26,10 +26,11 @@ const TARGET_ICON: Record<TargetType, LucideIcon> = {
   MESSAGE: MessageSquareTextIcon,
   USER: UserIcon,
   STREAM: RadioTowerIcon,
+  VOD: FilmIcon,
   CHANNEL: TvIcon,
 }
 
-/** Icon of the target type + its label (message excerpt, @username, stream title, channel name). */
+/** Icon of the target type + its label (message excerpt, @username, stream or VOD title, channel name). */
 export function ReportTarget({ report, className }: { report: Pick<AdminReport, 'targetType' | 'target'>; className?: string }) {
   const { t } = useTranslation('reports')
   const Icon = TARGET_ICON[report.targetType] ?? FlagIcon

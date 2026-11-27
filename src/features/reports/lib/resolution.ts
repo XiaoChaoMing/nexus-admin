@@ -11,6 +11,7 @@ export type ResolutionChoice =
   | { action: 'LOCK_USER'; durationHours: LockDuration }
   | { action: 'SUSPEND_CHANNEL' }
   | { action: 'TAKEDOWN_STREAM' }
+  | { action: 'TAKEDOWN_VOD' }
 
 export type ResolutionAction = ResolutionChoice['action']
 
@@ -30,7 +31,7 @@ export function otherOpenReports(report: Pick<AdminReportDetail, 'status' | 'sam
 
 /**
  * Actions that fit the target (only these are offered): chat actions need the room (`streamId`) and the author;
- * a stream can be taken down or its channel suspended; a channel suspended.
+ * a stream or a VOD can be taken down or its channel suspended (a VOD's channel only when known); a channel suspended.
  */
 export function availableActions(report: AdminReportDetail): ResolutionAction[] {
   if (!isOpen(report)) return []
@@ -49,6 +50,8 @@ export function availableActions(report: AdminReportDetail): ResolutionAction[] 
       return ['NONE', ...(inRoom ? (['TIMEOUT', 'BAN'] as const) : []), ...(userId ? (['LOCK_USER'] as const) : [])]
     case 'STREAM':
       return ['NONE', 'TAKEDOWN_STREAM', 'SUSPEND_CHANNEL']
+    case 'VOD':
+      return ['NONE', 'TAKEDOWN_VOD', ...(report.channelId ? (['SUSPEND_CHANNEL'] as const) : [])]
     case 'CHANNEL':
       return ['NONE', 'SUSPEND_CHANNEL']
   }
@@ -60,6 +63,7 @@ export type ResolutionApi = {
   lockUser: (userId: string, body: { durationHours: LockDuration; reason: string; reportId: string }) => Promise<ActionAccepted>
   suspendChannel: (channelId: string, body: { reason: string; reportId: string }) => Promise<ActionAccepted>
   takedownStream: (streamId: string, body: { reason: string; reportId: string }) => Promise<ActionAccepted>
+  takedownVOD: (vodId: string, body: { reason: string; reportId: string }) => Promise<ActionAccepted>
   deleteMessage: (streamId: string, messageId: string) => Promise<unknown>
   timeout: (channelId: string, userId: string, durationSec: number, reason: string) => Promise<unknown>
   ban: (channelId: string, userId: string, reason: string) => Promise<unknown>
@@ -89,6 +93,7 @@ const OPERATION: Record<ResolutionAction, AdminOperation | null> = {
   LOCK_USER: 'lockUser',
   SUSPEND_CHANNEL: 'suspendChannel',
   TAKEDOWN_STREAM: 'takedownStream',
+  TAKEDOWN_VOD: 'takedownVOD',
 }
 
 function required<T>(value: T | null, what: string): T {
@@ -96,10 +101,11 @@ function required<T>(value: T | null, what: string): T {
   return value
 }
 
-/** Channel the action applies to: the reported channel, or the channel of the reported stream / chat room. */
+/** Channel the action applies to: the reported channel, or the channel of the reported stream / VOD / chat room. */
 async function channelOf(report: AdminReportDetail, api: ResolutionApi): Promise<string> {
   if (report.channelId) return report.channelId
   if (report.targetType === 'CHANNEL') return report.target.id
+  if (report.targetType === 'VOD') throw new Error('report has no channel')
   const streamId = report.targetType === 'STREAM' ? report.target.id : required(report.streamId, 'stream')
 
   return (await api.stream(streamId)).channelId
@@ -127,6 +133,9 @@ async function runAction(report: AdminReportDetail, choice: ResolutionChoice, re
       return
     case 'TAKEDOWN_STREAM':
       await api.takedownStream(report.target.id, { reason, reportId })
+      return
+    case 'TAKEDOWN_VOD':
+      await api.takedownVOD(report.target.id, { reason, reportId })
       return
   }
 }

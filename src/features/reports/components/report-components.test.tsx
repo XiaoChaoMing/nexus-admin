@@ -46,7 +46,10 @@ describe('EvidenceList', () => {
     )
     expect(
       renderToStaticMarkup(<EvidenceList report={messageReport({ targetType: 'STREAM', target: { id: 's', label: 'Live', link: null, userId: 'o' } })} />),
-    ).toContain('Báo cáo buổi phát và kênh không kèm tin nhắn chat.')
+    ).toContain('Báo cáo buổi phát, video và kênh không kèm tin nhắn chat.')
+    expect(
+      renderToStaticMarkup(<EvidenceList report={messageReport({ targetType: 'VOD', target: { id: 'v', label: 'Video', link: '/vod/v', userId: 'o' } })} />),
+    ).toContain('Báo cáo buổi phát, video và kênh không kèm tin nhắn chat.')
     expect(renderToStaticMarkup(<EvidenceList report={messageReport({ evidenceStatus: 'NONE', evidence: [] })} />)).toContain('Không có tin nhắn đính kèm.')
   })
 })

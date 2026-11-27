@@ -3,7 +3,7 @@ import type { PersonRef } from '@/features/admin-actions/types'
 export type ReportStatus = 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'DISMISSED'
 export const REPORT_STATUSES: readonly ReportStatus[] = ['OPEN', 'IN_REVIEW', 'RESOLVED', 'DISMISSED']
 
-export const TARGET_TYPES = ['MESSAGE', 'USER', 'STREAM', 'CHANNEL'] as const
+export const TARGET_TYPES = ['MESSAGE', 'USER', 'STREAM', 'VOD', 'CHANNEL'] as const
 export type TargetType = (typeof TARGET_TYPES)[number]
 
 export const REPORT_REASONS = ['SPAM', 'HARASSMENT', 'VIOLENCE', 'SENSITIVE', 'COPYRIGHT', 'OTHER'] as const
@@ -15,9 +15,9 @@ export type AdminReport = {
   targetType: TargetType
   target: {
     id: string
-    /** `@username: <≤ 80 characters>` / `@username` / channel name / stream title. */
+    /** `@username: <≤ 80 characters>` / `@username` / channel name / stream or VOD title (the id when unknown). */
     label: string
-    /** Path in the user web app (`/live/{streamId}`, `/{handle}`) or null. */
+    /** Path in the user web app (`/live/{streamId}`, `/vod/{vodId}`, `/{handle}`) or null. */
     link: string | null
     /** Author of the message, the user, or the channel owner. */
     userId: string | null
@@ -51,6 +51,7 @@ export type AdminActionType =
   | 'SUSPEND_CHANNEL'
   | 'RESTORE_CHANNEL'
   | 'TAKEDOWN_STREAM'
+  | 'TAKEDOWN_VOD'
   | 'CHAT_TIMEOUT'
   | 'CHAT_UNTIMEOUT'
   | 'CHAT_BAN'
@@ -60,7 +61,7 @@ export type AdminActionType =
 export type AdminAction = {
   id: string
   type: AdminActionType
-  targetType: 'USER' | 'CHANNEL' | 'STREAM'
+  targetType: 'USER' | 'CHANNEL' | 'STREAM' | 'VOD'
   targetId: string
   reason: string
   expiresAt: string | null
@@ -74,9 +75,9 @@ export type AdminAction = {
 
 export type AdminReportDetail = AdminReport & {
   note: string | null
-  /** Room of a MESSAGE (or of the USER evidence). */
+  /** Room of a MESSAGE (or of the USER evidence); the stream of a VOD recording (null for an uploaded video). */
   streamId: string | null
-  /** The reported channel, or the channel of the reported stream / of the room; null when unknown. */
+  /** The reported channel, or the channel of the reported stream / VOD / of the room; null when unknown. */
   channelId: string | null
   evidence: EvidenceItem[]
   evidenceStatus: EvidenceStatus

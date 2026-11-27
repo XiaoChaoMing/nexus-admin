@@ -17,6 +17,7 @@ const resolutionApi: ResolutionApi = {
   lockUser: adminActionsApi.lockUser,
   suspendChannel: adminActionsApi.suspendChannel,
   takedownStream: adminActionsApi.takedownStream,
+  takedownVOD: adminActionsApi.takedownVOD,
   deleteMessage: adminActionsApi.deleteMessage,
   timeout: adminActionsApi.timeout,
   ban: adminActionsApi.ban,

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { CheckIcon, ExternalLinkIcon, HandIcon, UserSearchIcon } from 'lucide-react'
+import { CheckIcon, ExternalLinkIcon, HandIcon, TvIcon, UserSearchIcon } from 'lucide-react'
 import { DetailError, DetailPanel, DetailSkeleton, Field, Section } from '@/components/admin/detail-panel'
 import { Button } from '@/components/ui/button'
 import { isApiError } from '@/lib/api-error'
@@ -40,23 +40,42 @@ function ActionLine({ action }: { action: AdminAction }) {
   )
 }
 
-/** Link to the target: the user web app for streams / channels / messages, the Người dùng page for people. */
+const OWNED_TARGETS: ReadonlySet<AdminReportDetail['targetType']> = new Set(['CHANNEL', 'STREAM', 'VOD'])
+
+function openLabel(targetType: AdminReportDetail['targetType']) {
+  if (targetType === 'CHANNEL') return 'target.openProfile' as const
+  if (targetType === 'VOD') return 'target.openVideo' as const
+
+  return 'target.openWatch' as const
+}
+
+/**
+ * Link to the target: the user web app for streams / VODs / channels / messages, the Người dùng page for people and
+ * the Kênh page for the channel of a VOD.
+ */
 function TargetLinks({ report }: { report: AdminReportDetail }) {
   const { t } = useTranslation('reports')
   const userId = targetUserId(report)
+  const vodChannel = report.targetType === 'VOD' ? report.channelId : null
 
   return (
     <span className="flex flex-wrap gap-x-4 gap-y-1">
       {report.target.link && (
         <a href={webAppUrl(report.target.link)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-          {report.targetType === 'CHANNEL' ? t('target.openProfile') : t('target.openWatch')}
+          {t(openLabel(report.targetType))}
           <ExternalLinkIcon className="size-3.5" aria-hidden />
         </a>
+      )}
+      {vodChannel && (
+        <Link to={`/channels/${encodeURIComponent(vodChannel)}`} className="inline-flex items-center gap-1 text-primary hover:underline">
+          <TvIcon className="size-3.5" aria-hidden />
+          {t('target.viewChannel')}
+        </Link>
       )}
       {userId && (
         <Link to={`/users/${encodeURIComponent(userId)}`} className="inline-flex items-center gap-1 text-primary hover:underline">
           <UserSearchIcon className="size-3.5" aria-hidden />
-          {report.targetType === 'CHANNEL' || report.targetType === 'STREAM' ? t('target.viewOwner') : t('target.viewUser')}
+          {OWNED_TARGETS.has(report.targetType) ? t('target.viewOwner') : t('target.viewUser')}
         </Link>
       )}
     </span>

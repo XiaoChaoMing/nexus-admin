@@ -18,7 +18,7 @@ type EvidenceListProps = {
 export function EvidenceList({ report }: EvidenceListProps) {
   const { t } = useTranslation('reports')
 
-  if (report.targetType === 'STREAM' || report.targetType === 'CHANNEL') {
+  if (report.targetType === 'STREAM' || report.targetType === 'VOD' || report.targetType === 'CHANNEL') {
     return <p className="text-body-sm text-subtle-foreground">{t('evidence.notForTarget')}</p>
   }
 

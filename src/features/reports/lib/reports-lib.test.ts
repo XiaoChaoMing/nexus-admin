@@ -51,6 +51,10 @@ function fakeApi(): ResolutionApi & { calls: string[] } {
       calls.push(`takedown ${id} ${body.reportId}`)
       return accepted
     }),
+    takedownVOD: vi.fn(async (id, body) => {
+      calls.push(`takedown vod ${id} ${body.reportId}`)
+      return accepted
+    }),
     deleteMessage: vi.fn(async (s, m) => calls.push(`delete ${s} ${m}`)),
     timeout: vi.fn(async (c, u, d) => calls.push(`timeout ${c} ${u} ${d}`)),
     ban: vi.fn(async (c, u) => calls.push(`ban ${c} ${u}`)),
@@ -114,6 +118,12 @@ describe('available actions', () => {
     expect(availableActions(report({ status: 'RESOLVED' }))).toEqual([])
   })
 
+  it('offers the VOD takedown, and the suspension only when the VOD channel is known', () => {
+    const vod = { targetType: 'VOD' as const, target: { id: 'v1', label: 'Video', link: '/vod/v1', userId: 'o' }, streamId: null }
+    expect(availableActions(report({ ...vod, channelId: 'c1' }))).toEqual(['NONE', 'TAKEDOWN_VOD', 'SUSPEND_CHANNEL'])
+    expect(availableActions(report({ ...vod, channelId: null }))).toEqual(['NONE', 'TAKEDOWN_VOD'])
+  })
+
   it('counts the other open reports and the target user', () => {
     expect(otherOpenReports(report())).toBe(2)
     expect(otherOpenReports(report({ status: 'RESOLVED', sameTargetCount: 2 }))).toBe(2)
@@ -152,6 +162,20 @@ describe('resolveWithAction', () => {
       'suspend c1 r1',
       'suspend c9 r1',
     ])
+  })
+
+  it('takes a VOD down with the report id and suspends its channel from the detail', async () => {
+    const api = fakeApi()
+    const vod = report({ targetType: 'VOD', target: { id: 'v1', label: 'Video', link: '/vod/v1', userId: 'o' }, streamId: null, channelId: 'c3' })
+    await resolveWithAction(vod, { action: 'TAKEDOWN_VOD' }, input, api)
+    await resolveWithAction(vod, { action: 'SUSPEND_CHANNEL' }, input, api)
+    expect(api.calls.filter((c) => !c.startsWith('resolve'))).toEqual(['takedown vod v1 r1', 'suspend c3 r1'])
+
+    api.takedownVOD = vi.fn(async () => {
+      throw new ApiError(409, 'INVALID_STATE', '')
+    })
+    const failed = await resolveWithAction(vod, { action: 'TAKEDOWN_VOD' }, input, api).catch((e: unknown) => e)
+    expect(failed).toMatchObject({ stage: 'action', op: 'takedownVOD' })
   })
 
   it('uses the channel the server resolved without looking the stream up', async () => {
