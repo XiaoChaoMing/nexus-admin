@@ -25,6 +25,7 @@ describe('describeActionError', () => {
     expect(describeActionError(err(409, 'INVALID_STATE'), 'resolve')).toEqual({ key: 'reports:errors.alreadyClosed', field: false, stale: true })
     expect(describeActionError(err(409, 'INVALID_STATE'), 'claim').key).toBe('reports:errors.alreadyClosed')
     expect(describeActionError(err(409, 'INVALID_STATE'), 'takedownStream').key).toBe('streams:errors.cannotTakedown')
+    expect(describeActionError(err(409, 'INVALID_STATE'), 'takedownVOD')).toEqual({ key: 'reports:errors.vodGone', field: false, stale: true })
     expect(describeActionError(err(409, 'INVALID_STATE'), 'timeout').key).toBe('common:adminErrors.alreadyBanned')
     expect(describeActionError(err(404, 'NOT_FOUND'), 'suspendChannel')).toEqual({ key: 'common:adminErrors.notFound', field: false, stale: true })
   })

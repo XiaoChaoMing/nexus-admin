@@ -18,6 +18,8 @@ export const adminActionsApi = {
   suspendChannel: (channelId: string, body: ActionBody) => post<ActionAccepted>(`/v1/admin/channels/${enc(channelId)}/suspend`, body),
   restoreChannel: (channelId: string, reason: string) => post<ActionAccepted>(`/v1/admin/channels/${enc(channelId)}/restore`, { reason }),
   takedownStream: (streamId: string, body: ActionBody) => post<ActionAccepted>(`/v1/admin/streams/${enc(streamId)}/takedown`, body),
+  /** A broadcast recording or an uploaded video; already deleted → 409 INVALID_STATE. */
+  takedownVOD: (vodId: string, body: ActionBody) => post<ActionAccepted>(`/v1/admin/vods/${enc(vodId)}/takedown`, body),
 
   deleteMessage: (streamId: string, messageId: string) =>
     apiRequest<void>(`/v1/chat/rooms/${enc(streamId)}/messages/${enc(messageId)}`, { method: 'DELETE', auth: true }),

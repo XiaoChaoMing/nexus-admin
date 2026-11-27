@@ -7,6 +7,7 @@ export type AdminOperation =
   | 'suspendChannel'
   | 'restoreChannel'
   | 'takedownStream'
+  | 'takedownVOD'
   | 'deleteMessage'
   | 'timeout'
   | 'ban'
@@ -53,6 +54,8 @@ export function describeActionError(err: unknown, op: AdminOperation): ActionErr
         return generic({ key: 'reports:errors.alreadyClosed' }, false, true)
       case 'takedownStream':
         return generic({ key: 'streams:errors.cannotTakedown' }, false, true)
+      case 'takedownVOD':
+        return generic({ key: 'reports:errors.vodGone' }, false, true)
       case 'timeout':
         return generic({ key: 'common:adminErrors.alreadyBanned' }, false, true)
       default:
