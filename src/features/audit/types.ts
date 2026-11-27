@@ -38,6 +38,7 @@ export const AUDIT_ACTIONS = [
   'CHANNEL_SUSPENDED',
   'CHANNEL_RESTORED',
   'STREAM_TAKEDOWN',
+  'VOD_TAKEDOWN',
   'REPORT_CLAIMED',
   'REPORT_RESOLVED',
   'REPORT_DISMISSED',
@@ -65,7 +66,7 @@ export const AUDIT_ACTIONS = [
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
-export const RESOURCE_TYPES = ['USER', 'CHANNEL', 'STREAM', 'MESSAGE', 'REPORT', 'CREATOR_APPLICATION', 'ORDER', 'SUBSCRIPTION', 'TIER', 'PAYOUT'] as const
+export const RESOURCE_TYPES = ['USER', 'CHANNEL', 'STREAM', 'VOD', 'MESSAGE', 'REPORT', 'CREATOR_APPLICATION', 'ORDER', 'SUBSCRIPTION', 'TIER', 'PAYOUT'] as const
 export type ResourceType = (typeof RESOURCE_TYPES)[number]
 
 /** Filters of /audit-log as typed by the admin (dates are local calendar days, `to` inclusive). */
