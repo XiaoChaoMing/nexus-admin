@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { formatShortDateTime } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { UserHandle } from '@/features/users/components/user-handle'
-import { OrderStatusBadge } from '@/features/payment-review/components/order-status-badge'
+import { OrderStatusBadge, OrderTypeLabel } from '@/features/payment-review/components/order-status-badge'
 import { OrderDetailPanel } from '@/features/payment-review/components/order-detail'
 import { useReviewOrders } from '@/features/payment-review/hooks/use-review-orders'
 import { isInvoicePrefix, parseReviewFilters, receivedAt, reviewFiltersSearch } from '@/features/payment-review/lib/review'
@@ -70,8 +70,9 @@ export function PaymentReviewPage() {
   const columns: Column<AdminOrder>[] = [
     { id: 'invoice', header: t('table.invoice'), cell: (o) => <span className="font-semibold">{o.invoiceNumber}</span>, className: 'whitespace-nowrap' },
     { id: 'buyer', header: t('table.buyer'), cell: (o) => <UserHandle id={o.userId} link className="font-semibold" />, className: 'max-w-36 truncate' },
-    { id: 'channel', header: t('table.channel'), cell: (o) => o.channel.displayName, className: 'max-w-40 truncate' },
-    { id: 'tier', header: t('table.tier'), cell: (o) => o.tier.name, className: 'whitespace-nowrap' },
+    { id: 'orderType', header: t('table.orderType'), cell: (o) => <OrderTypeLabel type={o.orderType} />, className: 'whitespace-nowrap' },
+    { id: 'channel', header: t('table.channel'), cell: (o) => o.channel?.displayName ?? '—', className: 'max-w-40 truncate' },
+    { id: 'tier', header: t('table.tier'), cell: (o) => o.tier?.name ?? '—', className: 'whitespace-nowrap' },
     { id: 'amount', header: t('table.amount'), cell: (o) => <span className="font-semibold">{formatMoney(o.amount)}</span>, numeric: true },
     { id: 'status', header: t('table.status'), cell: (o) => <OrderStatusBadge status={o.status} /> },
     {
@@ -123,7 +124,7 @@ export function PaymentReviewPage() {
             loadingMore={list.isFetchingNextPage}
             onLoadMore={() => void list.fetchNextPage()}
             endLabel={t('table.end')}
-            minWidth="min-w-[780px]"
+            minWidth="min-w-[880px]"
           />
         }
         detail={invoice ? <OrderDetailPanel key={invoice} invoice={invoice} onClose={close} /> : null}

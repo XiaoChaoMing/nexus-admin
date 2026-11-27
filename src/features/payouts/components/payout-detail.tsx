@@ -13,10 +13,11 @@ import { AdminActionDialog } from '@/features/admin-actions/components/admin-act
 import { ChannelAvatar } from '@/features/channels/components/channel-status-badge'
 import { UserHandle } from '@/features/users/components/user-handle'
 import { BankAccountFields } from '@/features/payouts/components/bank-account'
+import { MarkPaidDialog } from '@/features/payouts/components/mark-paid-dialog'
 import { PayoutStatusBadge } from '@/features/payouts/components/payout-status-badge'
 import { usePayoutActions } from '@/features/payouts/hooks/use-payout-actions'
 import { usePayout } from '@/features/payouts/hooks/use-payouts'
-import { bankShort, isUnderfunded } from '@/features/payouts/lib/payouts'
+import { bankShort, isUnderfunded, payoutActions } from '@/features/payouts/lib/payouts'
 import type { AdminPayout } from '@/features/payouts/types'
 
 function AuditNote() {
@@ -30,22 +31,51 @@ function AuditNote() {
   )
 }
 
-/** "Đã chi trả bởi @admin lúc 21:05, 16/10/2026" / "Bị từ chối bởi @admin lúc … · Lý do: …". */
+/**
+ * Who moved the payout last: "Đã duyệt bởi @admin lúc …" (APPROVED/PROCESSING), "Đã chi trả bởi …" (PAID),
+ * "Bị từ chối bởi … · Lý do: …" (REJECTED), "Thất bại — đánh dấu bởi … · Lý do: …" (FAILED).
+ */
 function Decision({ payout }: { payout: AdminPayout }) {
   const { t } = useTranslation('payouts')
-  const approved = payout.status === 'APPROVED'
-  const Icon = approved ? CircleCheckIcon : CircleXIcon
-  const by = payout.reviewedBy ? <UserHandle id={payout.reviewedBy.id} /> : '—'
+  const settled = payout.status === 'PAID' || payout.status === 'FAILED'
+  const failed = payout.status === 'REJECTED' || payout.status === 'FAILED'
+  const Icon = failed ? CircleXIcon : CircleCheckIcon
+  const actor = settled ? (payout.settledBy ?? payout.reviewedBy) : payout.reviewedBy
+  const at = settled ? payout.settledAt : payout.reviewedAt
+  const reason = payout.status === 'REJECTED' ? payout.rejectReason : payout.status === 'FAILED' ? payout.failureReason : null
+  const by = actor ? <UserHandle id={actor.id} /> : '—'
+  // Never rendered for REQUESTED; PROCESSING reads like APPROVED (who approved it).
+  const verb = payout.status === 'PROCESSING' || payout.status === 'REQUESTED' ? 'APPROVED' : payout.status
 
   return (
     <div data-testid="payout-decision" className="flex items-start gap-2.5 rounded-lg bg-background px-3.5 py-3 text-body-sm text-foreground">
-      <Icon className={cn('mt-0.5 size-4.5 shrink-0', approved ? 'text-success' : 'text-destructive')} aria-hidden />
+      <Icon className={cn('mt-0.5 size-4.5 shrink-0', failed ? 'text-destructive' : 'text-success')} aria-hidden />
       <p className="min-w-0">
-        {approved ? t('decision.approvedBy') : t('decision.rejectedBy')} {by}
-        {payout.reviewedAt && ` ${t('decision.at', { time: formatTimeDate(payout.reviewedAt) })}`}
-        {!approved && payout.rejectReason && ` · ${t('decision.reason', { reason: payout.rejectReason })}`}
+        {t(`decision.${verb}`)} {by}
+        {at && ` ${t('decision.at', { time: formatTimeDate(at) })}`}
+        {reason && ` · ${t('decision.reason', { reason })}`}
       </p>
     </div>
+  )
+}
+
+/** Provider, transfer reference and paid time once handed over (PROCESSING, PAID, or FAILED after the provider). */
+function Settlement({ payout }: { payout: AdminPayout }) {
+  const { t } = useTranslation('payouts')
+  if (!payout.provider && !payout.providerRef && !payout.paidAt) return null
+
+  return (
+    <Section title={t('detail.settlement')}>
+      <dl>
+        {payout.provider && <Field label={t('detail.provider')}>{t(`provider.${payout.provider}`, { defaultValue: payout.provider })}</Field>}
+        {payout.providerRef && (
+          <Field label={t('detail.providerRef')}>
+            <span data-testid="payout-reference">{payout.providerRef}</span>
+          </Field>
+        )}
+        {payout.paidAt && <Field label={t('detail.paidAt')}>{formatTimeDate(payout.paidAt)}</Field>}
+      </dl>
+    </Section>
   )
 }
 
@@ -53,6 +83,7 @@ function PayoutBody({ payout }: { payout: AdminPayout }) {
   const { t } = useTranslation('payouts')
   const actions = usePayoutActions(payout)
   const open = payout.status === 'REQUESTED'
+  const available = payoutActions(payout.status)
   const underfunded = isUnderfunded(payout)
   const amount = formatMoney(payout.amount)
   const name = payout.channel.displayName
@@ -104,15 +135,22 @@ function PayoutBody({ payout }: { payout: AdminPayout }) {
         <BankAccountFields payout={payout} />
       </Section>
 
-      {open ? (
+      <Settlement payout={payout} />
+
+      {payout.status === 'APPROVED' && (
+        <Banner tone="warning" testId="provider-retry-banner">
+          {t('detail.providerRetry')}
+        </Banner>
+      )}
+      {!open && <Decision payout={payout} />}
+      {available.length > 0 && (
         <div className="flex flex-wrap justify-end gap-3 border-t pt-4">
-          <Button variant="secondary" onClick={() => actions.open('reject')}>
-            {t('reject.action')}
-          </Button>
-          <Button onClick={() => actions.open('approve')}>{t('approve.action')}</Button>
+          {available.map((action) => (
+            <Button key={action} variant={action === 'reject' || action === 'markFailed' ? 'secondary' : 'default'} onClick={() => actions.open(action)}>
+              {t(action === 'approve' && payout.status === 'APPROVED' ? 'approve.retry' : `${action}.action`)}
+            </Button>
+          ))}
         </div>
-      ) : (
-        <Decision payout={payout} />
       )}
 
       <ConfirmDialog
@@ -140,11 +178,32 @@ function PayoutBody({ payout }: { payout: AdminPayout }) {
         onConfirm={actions.reject}
         onClose={actions.close}
       />
+      <MarkPaidDialog
+        open={actions.dialog === 'markPaid'}
+        title={t('markPaid.title', { amount, name })}
+        description={t('markPaid.body', { bank: bankShort(payout.bank), amount })}
+        loading={actions.markingPaid}
+        error={actions.dialogError}
+        footer={<AuditNote />}
+        onConfirm={actions.markPaid}
+        onClose={actions.close}
+      />
+      <AdminActionDialog
+        open={actions.dialog === 'markFailed'}
+        title={t('markFailed.title', { amount, name })}
+        description={t('markFailed.body')}
+        confirmLabel={t('markFailed.confirm')}
+        loading={actions.markingFailed}
+        error={actions.dialogError}
+        footer={<AuditNote />}
+        onConfirm={actions.markFailed}
+        onClose={actions.close}
+      />
     </>
   )
 }
 
-/** Rút tiền — panel 420px (brief GĐ6 A2): channel, amounts, receiving account, approve / reject or the decision. */
+/** Rút tiền — panel 420px (brief GĐ6 A2): channel, amounts, receiving account, settlement, the actions of the status and the last decision. */
 export function PayoutDetailPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const { t } = useTranslation('payouts')
   const { data: payout, isPending, error, refetch } = usePayout(id)

@@ -13,6 +13,10 @@
     "NEW": "Mua mới",
     "RENEW": "Gia hạn"
   },
+  "orderType": {
+    "SUBSCRIPTION": "Subscription",
+    "TOPUP": "Nạp ví"
+  },
   "method": {
     "BANK_TRANSFER": "VietQR chuyển khoản",
     "NAPAS_BANK_TRANSFER": "NAPAS QR",
@@ -44,6 +48,7 @@
     "caption": "Đơn cần xem lại, mới nhất trước. Dùng phím mũi tên để di chuyển, Enter để mở chi tiết.",
     "invoice": "Mã đơn",
     "buyer": "Người mua",
+    "orderType": "Loại đơn",
     "channel": "Kênh",
     "tier": "Tier của đơn",
     "amount": "Số tiền",
@@ -65,6 +70,7 @@
     "copy": "Sao chép mã đơn",
     "copied": "Đã sao chép mã đơn",
     "copyFailed": "Không sao chép được. Hãy chọn và sao chép thủ công.",
+    "orderType": "Loại đơn",
     "kind": "Loại",
     "tier": "Tier",
     "channel": "Kênh",

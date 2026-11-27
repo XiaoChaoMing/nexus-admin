@@ -1,0 +1,80 @@
+{
+  "title": "Vật phẩm",
+  "subtitle": "Danh mục quà người xem mua bằng số dư ví để tặng kênh. Đổi giá không ảnh hưởng các lần tặng trước; tắt để ẩn khỏi bảng chọn quà.",
+  "create": "Thêm vật phẩm",
+  "tab": {
+    "label": "Lọc vật phẩm",
+    "ALL": "Tất cả",
+    "ACTIVE": "Đang bật",
+    "INACTIVE": "Đã tắt"
+  },
+  "status": {
+    "active": "Đang bật",
+    "inactive": "Đã tắt"
+  },
+  "table": {
+    "caption": "Danh mục vật phẩm, theo thứ tự hiển thị.",
+    "icon": "Biểu tượng",
+    "name": "Tên",
+    "price": "Giá",
+    "sortOrder": "Thứ tự",
+    "active": "Trạng thái",
+    "updatedAt": "Cập nhật lúc",
+    "actions": "Thao tác",
+    "edit": "Sửa {{name}}",
+    "rowLabel": "{{name}}, {{price}}, {{status}}",
+    "empty": "Chưa có vật phẩm nào. Bấm “Thêm vật phẩm” để tạo.",
+    "emptyFiltered": "Không có vật phẩm phù hợp.",
+    "loadError": "Không tải được danh mục vật phẩm."
+  },
+  "toggle": {
+    "activate": "Bật",
+    "deactivate": "Tắt",
+    "activateLabel": "Bật {{name}}",
+    "deactivateLabel": "Tắt {{name}}",
+    "activated": "Đã bật {{name}}",
+    "deactivated": "Đã tắt {{name}}"
+  },
+  "form": {
+    "createTitle": "Thêm vật phẩm",
+    "editTitle": "Sửa vật phẩm",
+    "description": "Người xem thấy tên, biểu tượng và giá trong bảng chọn quà.",
+    "name": "Tên",
+    "nameHint": "1–{{max}} ký tự.",
+    "price": "Giá (₫)",
+    "priceHint": "Số nguyên từ 1.000 đến 5.000.000.",
+    "sortOrder": "Thứ tự",
+    "sortOrderHint": "Số nhỏ hiện trước.",
+    "icon": "Biểu tượng",
+    "active": "Bật cho người xem",
+    "activeOn": "Hiện trong bảng chọn quà.",
+    "activeOff": "Ẩn khỏi bảng chọn quà, không tặng được.",
+    "create": "Tạo vật phẩm",
+    "save": "Lưu thay đổi",
+    "created": "Đã tạo {{name}}",
+    "updated": "Đã lưu {{name}}",
+    "errors": {
+      "name": "Tên cần từ 1 đến 40 ký tự.",
+      "price": "Giá phải là số nguyên từ 1.000 đến 5.000.000 ₫.",
+      "icon": "Chọn một biểu tượng.",
+      "sortOrder": "Thứ tự phải là số nguyên."
+    }
+  },
+  "icon": {
+    "heart": "Trái tim",
+    "rose": "Hoa hồng",
+    "star": "Ngôi sao",
+    "fire": "Ngọn lửa",
+    "clap": "Vỗ tay",
+    "cake": "Bánh kem",
+    "diamond": "Kim cương",
+    "crown": "Vương miện",
+    "trophy": "Cúp",
+    "rocket": "Tên lửa",
+    "car": "Xe hơi",
+    "castle": "Lâu đài"
+  },
+  "errors": {
+    "notFound": "Vật phẩm không còn tồn tại. Danh sách đã được tải lại."
+  }
+}

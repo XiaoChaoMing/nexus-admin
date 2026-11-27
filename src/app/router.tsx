@@ -4,6 +4,7 @@ import { NotFoundPage } from '@/app/not-found-page'
 import { CreatorApplicationsPage } from '@/features/applications/components/creator-applications-page'
 import { AuditLogPage } from '@/features/audit/components/audit-log-page'
 import { ChannelsPage } from '@/features/channels/components/channels-page'
+import { GiftItemsPage } from '@/features/gift-items/components/gift-items-page'
 import { ReportsPage } from '@/features/reports/components/reports-page'
 import { PaymentReviewPage } from '@/features/payment-review/components/payment-review-page'
 import { PayoutsPage } from '@/features/payouts/components/payouts-page'
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
           { path: '/payouts/:id', element: <PayoutsPage /> },
           { path: '/payments/review', element: <PaymentReviewPage /> },
           { path: '/payments/review/:invoice', element: <PaymentReviewPage /> },
+          { path: '/gift-items', element: <GiftItemsPage /> },
         ],
       },
     ],

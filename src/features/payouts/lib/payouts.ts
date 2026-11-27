@@ -1,7 +1,7 @@
 import { isApiError } from '@/lib/api-error'
 import { describeError } from '@/lib/error-message'
 import type { ActionErrorMessage } from '@/features/admin-actions/lib/action-errors'
-import { PAYOUT_TABS, type AdminPayout, type PayoutTab } from '@/features/payouts/types'
+import { PAYOUT_TABS, type AdminPayout, type PayoutStatus, type PayoutTab } from '@/features/payouts/types'
 
 /** `/payouts?status=` → tab; anything unknown is the default queue (Chờ duyệt). */
 export function parsePayoutTab(params: URLSearchParams): PayoutTab {
@@ -32,12 +32,32 @@ export function isUnderfunded(payout: Pick<AdminPayout, 'status' | 'amount' | 'b
   return payout.status === 'REQUESTED' && payout.balance.amount < payout.amount.amount
 }
 
-export type PayoutOperation = 'approve' | 'reject' | 'bankAccount'
+export type PayoutAction = 'approve' | 'reject' | 'markPaid' | 'markFailed'
+
+/** Buttons per status (TSD §3); APPROVED means the provider call failed, so approving again retries it. */
+const ACTIONS: Record<PayoutStatus, readonly PayoutAction[]> = {
+  REQUESTED: ['reject', 'approve'],
+  APPROVED: ['markFailed', 'approve'],
+  PROCESSING: ['markFailed', 'markPaid'],
+  PAID: [],
+  REJECTED: [],
+  FAILED: [],
+}
+
+export function payoutActions(status: PayoutStatus): readonly PayoutAction[] {
+  return ACTIONS[status]
+}
+
+/** Transfer reference of mark-paid, checked like billing (`entity.PayoutReference`): trimmed, 4–64 of `[A-Za-z0-9._/-]`. */
+export const PAYOUT_REFERENCE = /^[A-Za-z0-9._/-]{4,64}$/
+
+export type PayoutOperation = PayoutAction | 'bankAccount'
 
 /**
- * Errors of the payout endpoints (TSD GĐ6 §5.2, §7) → message keys. A short reason stays in the dialog; another admin
- * having decided first (409 INVALID_STATE) or a vanished request (404) reloads; a failed decryption (500) has its own
- * message on the bank account; everything else uses the generic mapping.
+ * Errors of the payout endpoints (TSD 2026-11-27 §4.6, §6) → message keys. A bad reason or reference stays in the
+ * dialog; a status changed meanwhile (409 INVALID_STATE, reason PAYOUT_STATE) or a vanished request (404) reloads; a
+ * provider outage on approve leaves the payout APPROVED (retry); a failed decryption (500) has its own message on the
+ * bank account; everything else uses the generic mapping.
  */
 export function describePayoutError(err: unknown, op: PayoutOperation): ActionErrorMessage {
   const generic = (message: { key: string; values?: Record<string, unknown> }, field = false, stale = false): ActionErrorMessage => ({
@@ -48,13 +68,16 @@ export function describePayoutError(err: unknown, op: PayoutOperation): ActionEr
 
   if (!isApiError(err)) return generic(describeError(err))
 
-  if (err.code === 'VALIDATION_FAILED' && op === 'reject') {
+  if (err.code === 'VALIDATION_FAILED' && op === 'markPaid') return generic({ key: 'payouts:markPaid.invalid' }, true)
+  if (err.code === 'VALIDATION_FAILED' && (op === 'reject' || op === 'markFailed')) {
     const reason = err.details.reason
     if (reason === 'LENGTH' || reason === 'REQUIRED') return generic({ key: 'common:reason.length' }, true)
     return generic({ key: 'common:errors.VALIDATION_FAILED' }, true)
   }
   if (err.status === 404) return generic({ key: 'payouts:errors.notFound' }, false, true)
+  if (err.details.reason === 'PAYOUT_STATE') return generic({ key: 'payouts:errors.stateChanged' }, false, true)
   if (err.code === 'INVALID_STATE' || err.status === 409) return generic({ key: 'payouts:errors.alreadyProcessed' }, false, true)
+  if (op === 'approve' && err.code === 'PROVIDER_UNAVAILABLE') return generic({ key: 'payouts:errors.providerUnavailable' }, false, true)
   if (op === 'bankAccount' && err.status === 500) return generic({ key: 'payouts:bank.decryptError' })
 
   return generic(describeError(err))

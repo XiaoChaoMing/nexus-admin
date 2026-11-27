@@ -16,6 +16,7 @@
     "billingGroup": "Payments",
     "payouts": "Payouts",
     "paymentReview": "Orders to review",
+    "giftItems": "Gift items",
     "pendingPayouts_one": "{{count}} pending payout",
     "pendingPayouts_other": "{{count}} pending payouts"
   },

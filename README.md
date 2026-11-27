@@ -2,7 +2,7 @@
 
 Trang quản trị của NexusLive (WP6b, GĐ1) — React + TypeScript + Vite, **tách riêng** khỏi web người dùng `nexuslive-web`.
 GĐ1: duyệt / từ chối **đơn đăng ký Creator**. GĐ5 (WP8): **Báo cáo**, **Người dùng**, **Kênh**, **Buổi phát**, **Nhật ký**.
-GĐ6 (WP8): nhóm **Thanh toán** — **Rút tiền** và **Đơn cần xem lại**.
+GĐ6 (WP8): nhóm **Thanh toán** — **Rút tiền** và **Đơn cần xem lại**. Donate (WP7, TSD `2026-11-27-donate`): **Vật phẩm**.
 
 Hợp đồng: TSD `nexuslive-be/docs/plans/technical/2026-10-13-gd01-identity-web-shell.md` (§3 S4/S6, §4.1, §6);
 Working Plan cùng tên §WP6b; spec NXL-D §3.4, §7.2, BR-D12/D13/D24, §13.1; NXL-00 §5 (mã lỗi), §7 (phiên).
@@ -83,6 +83,7 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
 | `/audit-log?action=&resourceType=&resourceId=&actor=&from=&to=` | Nhật ký mới nhất trước; lọc hành động, loại / ID đối tượng, người thực hiện (`@username` được đổi sang id qua tra cứu người dùng, hoặc UUID), khoảng ngày (theo múi giờ máy: `from` = 0 giờ ngày đầu, `to` = 0 giờ ngày sau ngày cuối, không bao gồm); bấm dòng → mở rộng `metadata` |
 | `/payouts[/:id]?status=` | Yêu cầu rút tiền: tab Chờ duyệt (`REQUESTED`, mặc định, cũ nhất trước, kèm số chờ) / Đã chi trả / Bị từ chối / Tất cả; cột Số dư hiện tại (tab Chờ duyệt) đỏ khi thấp hơn số tiền. Panel: kênh (+ "Xem kênh" → `/channels/:id`), chủ kênh, mã `PO-…`, Số tiền yêu cầu / Số dư hiện tại / Khả dụng sau khi duyệt (+ cảnh báo số dư thấp), tài khoản nhận (số che `••••••6789`; **Hiện đầy đủ** → hộp xác nhận → `GET …/bank-account`, ghi audit mỗi lần, chỉ giữ trong panel đang mở; sao chép). **Duyệt — đã chi trả** (xác nhận, không lý do; hệ thống không chuyển tiền) · **Từ chối** (lý do 10–500). Đã xử lý → "Đã chi trả / Bị từ chối bởi @admin lúc … · Lý do" |
 | `/payments/review[/:invoice]?status=&q=` | Đơn cần xem lại (chỉ đọc), mới nhất trước: đơn trả muộn cho tier khác (`needsReview`) + đơn `FAILED AMOUNT_MISMATCH`; lọc Trạng thái (Tất cả / Thành công / Thất bại) và Mã đơn (đủ mã → khớp chính xác, ngắn hơn → tiền tố; chỉ chữ + số). Panel theo mã đơn: Đơn (mã + sao chép, loại, tier, kênh, số tiền, phương thức, tạo lúc, thanh toán lúc, lý do thất bại), Người mua (`@username` + "Xem người dùng"), ghi chú lý do |
+| `/gift-items?active=` | Vật phẩm (danh mục quà): tab Tất cả / Đang bật / Đã tắt; cột biểu tượng, tên, giá, thứ tự, trạng thái (chữ), cập nhật lúc; **Bật / Tắt** ngay trên dòng; **Thêm vật phẩm** / **Sửa** mở hộp thoại (tên 1–40, giá 1.000–5.000.000 ₫, chọn 1 trong 12 biểu tượng dựng sẵn, thứ tự, bật cho người xem; sửa chỉ gửi trường đã đổi). Đơn cần xem lại hiện thêm loại đơn (Subscription / Nạp ví; đơn nạp không có kênh, tier) |
 | `*` | 404 |
 
 - `409 INVALID_STATE` khi duyệt/từ chối → tải lại danh sách + chi tiết, toast "Đơn đã được xử lý".
@@ -145,6 +146,7 @@ Khi deploy: build tĩnh `dist/`, phục vụ trên **host riêng** (ví dụ `ad
 | GET | `/v1/admin/payouts/{id}/bank-account` (audit `PAYOUT_BANK_INFO_VIEWED`, `no-store`) | Bearer (billing) |
 | POST | `/v1/admin/payouts/{id}/approve` · `/reject` `{reason}` → `200 AdminPayout` | Bearer (billing) |
 | GET | `/v1/admin/checkout-orders?needsReview=&status=&failureReason=&q=&cursor=&limit=` · `/{id \| invoice}` | Bearer (billing) |
+| GET · POST · PATCH | `/v1/admin/gift-items?active=` · `/v1/admin/gift-items` `{name, price, icon, active, sortOrder}` → `201` · `/v1/admin/gift-items/{id}` (trường đã đổi) | Bearer (billing) |
 
 ## Thư viện
 
@@ -163,6 +165,7 @@ component ở `nexuslive-web`, chép lại sang đây và cập nhật ngày.
 | `src/index.css` | `src/index.css` | Nguyên văn |
 | `src/components/ui/{button,input,label,textarea,text-field,alert-dialog,confirm-dialog,badge,skeleton,sonner,spinner,separator,tooltip,dropdown-menu,tabs}.tsx` | `src/components/ui/*` | Nguyên văn |
 | `src/components/ui/checkbox.tsx` | `src/components/ui/checkbox.tsx` | Nguyên văn (chép 2026-10-15) |
+| `src/components/ui/{dialog,switch}.tsx` | `src/components/ui/*` | Nguyên văn (chép 2026-11-27) |
 | `src/lib/utils.ts` | `src/lib/utils.ts` | Nguyên văn |
 | `src/lib/api-client.ts` | `src/lib/api-client.ts` | Đổi: tùy chọn `headers`, `CLIENT_HEADER` (`X-NXL-Client: admin`), `toApiError` đọc `Retry-After` và suy mã lỗi từ HTTP status khi body không phải envelope (trang lỗi Nginx); `202` đọc `{data}` (`{actionId}` của safety-svc) |
 | `src/lib/api-error.ts` | `src/lib/api-error.ts` | Đổi: `details: Record<string, unknown>`, `retryAfter`, helper `codeForStatus` / `retryAfterSeconds` / `lockedUntil` |
@@ -173,7 +176,7 @@ component ở `nexuslive-web`, chép lại sang đây và cập nhật ngày.
 
 ## Đa ngôn ngữ
 
-- `src/locales/<vi|en>/<common|auth|applications|reports|users|channels|streams|audit|payouts|paymentReview>.json`; **tiếng Việt là nguồn** (thêm key `vi` trước rồi dịch `en`) — G1-Q6: GĐ1 dịch cả hai.
+- `src/locales/<vi|en>/<common|auth|applications|reports|users|channels|streams|audit|payouts|paymentReview|giftItems>.json`; **tiếng Việt là nguồn** (thêm key `vi` trước rồi dịch `en`) — G1-Q6: GĐ1 dịch cả hai.
 - Key được kiểm tra kiểu (`src/i18n/i18next.d.ts`); ngoài component (zod, ánh xạ lỗi) trả **key** `"ns:path"` và dịch bằng `useMessage()`.
 - Ngày giờ qua `src/lib/format.ts` (ngày sinh `YYYY-MM-DD` định dạng theo UTC để không lệch ngày theo múi giờ).
 - `pnpm test` kiểm tra `en` có đủ key của `vi` và giữ nguyên placeholder.
@@ -191,6 +194,7 @@ component ở `nexuslive-web`, chép lại sang đây và cập nhật ngày.
 | `src/features/admin-actions/` | API hành động Admin (safety + chat), `AdminActionDialog`, `ChoiceGroup`, ánh xạ lỗi, `useSettle`, `useApplying` |
 | `src/features/{reports,users,channels,streams,audit}/` | Năm trang GĐ5 |
 | `src/features/payouts/`, `src/features/payment-review/` | Hai trang GĐ6 (Rút tiền, Đơn cần xem lại) |
+| `src/features/gift-items/` | Vật phẩm (Donate): bảng, hộp thoại tạo / sửa, bảng biểu tượng cố định `lib/gift-icons.ts` |
 | `src/i18n/`, `src/locales/` | i18next |
 | `e2e/` | Playwright |
 
@@ -228,6 +232,9 @@ Chạy riêng: `pnpm e2e moderation`.
    `/v1/webhooks/sepay` với `E2E_SEPAY_IPN_SECRET` (mặc định `dev-ipn-secret`); secret không khớp (`401`) → bỏ qua phần này.
 
 - Biến thêm: `E2E_BILLING_URL` (mặc định `http://localhost:8098`), `E2E_SEPAY_IPN_SECRET`.
+
+`e2e/gift-items.spec.ts` (Donate WP7; chạy riêng `pnpm e2e gift-items`): tạo vật phẩm tên ngẫu nhiên → có trên bảng và trong
+`GET /v1/gift-items` → sửa giá (PATCH chỉ `{price}`) → Tắt → chuyển sang tab Đã tắt, biến mất khỏi `GET /v1/gift-items`.
 
 - Biến: `E2E_SEED_PASSWORD`, `E2E_MAILPIT_URL` (mặc định `http://localhost:8025`), `E2E_RTMP_URL`, `E2E_CHROMIUM_PATH` (dùng trình duyệt có sẵn).
 - Lần đầu: `pnpm exec playwright install chromium`.

@@ -17,7 +17,13 @@ export const payoutsApi = {
   get: (id: string, signal?: AbortSignal) => apiRequest<AdminPayout>(`${BASE}/${enc(id)}`, { auth: true, signal }),
   /** Full account number; billing writes `PAYOUT_BANK_INFO_VIEWED` to the audit log on every call. */
   bankAccount: (id: string) => apiRequest<BankAccount>(`${BASE}/${enc(id)}/bank-account`, { auth: true }),
-  /** Records that the admin paid out by hand (ledger `DEBIT PAYOUT`); no money moves. */
+  /** Hands the payout to the provider: `PROCESSING` (manual), or 503 PROVIDER_UNAVAILABLE leaving it `APPROVED`. */
   approve: (id: string) => apiRequest<AdminPayout>(`${BASE}/${enc(id)}/approve`, { method: 'POST', auth: true }),
   reject: (id: string, reason: string) => apiRequest<AdminPayout>(`${BASE}/${enc(id)}/reject`, { method: 'POST', auth: true, body: { reason } }),
+  /** `PROCESSING` → `PAID` with the bank transfer reference. */
+  markPaid: (id: string, reference: string) =>
+    apiRequest<AdminPayout>(`${BASE}/${enc(id)}/mark-paid`, { method: 'POST', auth: true, body: { reference } }),
+  /** `APPROVED`/`PROCESSING` → `FAILED`; billing credits the held amount back. */
+  markFailed: (id: string, reason: string) =>
+    apiRequest<AdminPayout>(`${BASE}/${enc(id)}/mark-failed`, { method: 'POST', auth: true, body: { reason } }),
 }

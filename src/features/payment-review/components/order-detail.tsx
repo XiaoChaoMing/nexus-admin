@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { formatTimeDate } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 import { UserHandle } from '@/features/users/components/user-handle'
-import { OrderStatusBadge } from '@/features/payment-review/components/order-status-badge'
+import { OrderStatusBadge, OrderTypeLabel } from '@/features/payment-review/components/order-status-badge'
 import { useReviewOrder } from '@/features/payment-review/hooks/use-review-orders'
 import { receivedAt, reviewNote } from '@/features/payment-review/lib/review'
 import type { AdminOrder } from '@/features/payment-review/types'
@@ -39,13 +39,18 @@ function OrderBody({ order }: { order: AdminOrder }) {
               </Button>
             </span>
           </Field>
-          <Field label={t('detail.kind')}>{t(`kind.${order.kind}`)}</Field>
-          <Field label={t('detail.tier')}>{order.tier.name}</Field>
-          <Field label={t('detail.channel')}>
-            <Link to={`/channels/${encodeURIComponent(order.channel.id)}`} className="text-primary hover:underline">
-              {order.channel.displayName}
-            </Link>
+          <Field label={t('detail.orderType')}>
+            <OrderTypeLabel type={order.orderType} />
           </Field>
+          {order.kind && <Field label={t('detail.kind')}>{t(`kind.${order.kind}`)}</Field>}
+          {order.tier && <Field label={t('detail.tier')}>{order.tier.name}</Field>}
+          {order.channel && (
+            <Field label={t('detail.channel')}>
+              <Link to={`/channels/${encodeURIComponent(order.channel.id)}`} className="text-primary hover:underline">
+                {order.channel.displayName}
+              </Link>
+            </Field>
+          )}
           <Field label={t('detail.amount')}>
             <span className="font-semibold tabular-nums">{formatMoney(order.amount)}</span>
           </Field>

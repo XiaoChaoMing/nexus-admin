@@ -1,17 +1,23 @@
 {
   "title": "Payout requests",
-  "subtitle": "Approving records that you paid out by hand — the system moves no money. The list refreshes every 30 seconds.",
+  "subtitle": "Approving moves the request to Processing; transfer the money by hand, then mark it paid with the transfer reference. The list refreshes every 30 seconds.",
   "status": {
     "REQUESTED": "Pending",
-    "APPROVED": "Paid out",
-    "REJECTED": "Rejected"
+    "APPROVED": "Approved",
+    "PROCESSING": "Processing",
+    "PAID": "Paid out",
+    "REJECTED": "Rejected",
+    "FAILED": "Failed"
   },
   "tab": {
     "label": "Request status",
     "REQUESTED": "Pending",
     "REQUESTED_count": "Pending ({{count}})",
-    "APPROVED": "Paid out",
+    "APPROVED": "Approved",
+    "PROCESSING": "Processing",
+    "PAID": "Paid out",
     "REJECTED": "Rejected",
+    "FAILED": "Failed",
     "ALL": "All"
   },
   "table": {
@@ -49,7 +55,12 @@
     "account": "Receiving account",
     "bank": "Bank",
     "accountName": "Account holder",
-    "accountNumber": "Account number"
+    "accountNumber": "Account number",
+    "settlement": "Payout",
+    "provider": "Provider",
+    "providerRef": "Transfer reference",
+    "paidAt": "Paid at",
+    "providerRetry": "The payout could not be handed to the provider. Approve again to retry, or mark it failed to refund the channel."
   },
   "bank": {
     "reveal": "Show full number",
@@ -66,12 +77,13 @@
     "audit": "The action is written to the admin audit log with your name."
   },
   "approve": {
-    "action": "Approve — paid out",
+    "action": "Approve",
     "title": "Approve the {{amount}} payout of {{name}}?",
-    "body": "Make sure you have transferred (or will transfer) the money by hand to {{bank}}. The channel balance drops by {{amount}}. This cannot be undone.",
-    "underfunded": "The current balance is only {{balance}}: the channel balance will be negative after approval.",
+    "body": "The request moves to Processing. Transfer the money by hand to {{bank}}, then press Mark paid and enter the transfer reference.",
+    "underfunded": "The current balance is only {{balance}}, below the requested amount.",
     "confirm": "Approve",
-    "success": "Payout request approved"
+    "success": "Approved — the payout is processing",
+    "retry": "Approve again"
   },
   "reject": {
     "action": "Reject",
@@ -81,13 +93,37 @@
     "success": "Payout request rejected"
   },
   "decision": {
-    "approvedBy": "Paid out by",
-    "rejectedBy": "Rejected by",
+    "APPROVED": "Approved by",
+    "PAID": "Paid out by",
+    "REJECTED": "Rejected by",
+    "FAILED": "Failed — marked by",
     "at": "at {{time}}",
     "reason": "Reason: {{reason}}"
   },
+  "provider": {
+    "MANUAL": "Manual"
+  },
+  "markPaid": {
+    "action": "Mark paid",
+    "title": "Confirm the {{amount}} payout to {{name}} was paid?",
+    "body": "Confirm only after transferring {{amount}} to {{bank}}. This cannot be undone.",
+    "reference": "Transfer reference",
+    "hint": "4 to 64 characters: letters, digits and . _ / -",
+    "invalid": "The transfer reference must be 4 to 64 characters of letters, digits and . _ / -",
+    "confirm": "Confirm paid",
+    "success": "Payout marked paid"
+  },
+  "markFailed": {
+    "action": "Mark failed",
+    "title": "Mark the {{amount}} payout of {{name}} as failed?",
+    "body": "The amount returns to the channel's available balance. The creator sees the reason in Studio and can request again.",
+    "confirm": "Mark failed",
+    "success": "Payout marked failed"
+  },
   "errors": {
     "alreadyProcessed": "The request has already been handled",
-    "notFound": "The request no longer exists."
+    "notFound": "The request no longer exists.",
+    "stateChanged": "The request status has changed. Reloaded.",
+    "providerUnavailable": "The payout provider is unavailable. The request stays Approved; approve again later."
   }
 }

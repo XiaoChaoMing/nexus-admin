@@ -6,6 +6,7 @@ import { expect, request as playwrightRequest, test, type APIRequestContext, typ
  * billing (provider `fake`, `NXL_ENV=dev`) and safety behind the Nginx edge, Mailpit for the verification e-mail and
  * the dev seed admin. Money reaches the channel through the fake payment page (`/dev/fake-psp`, billing :8098 directly,
  * as in the backend smoke scripts); every account, order and payout is created here.
+ * Payouts follow the settlement lifecycle (TSD 2026-11-27): request (hold) → approve → PROCESSING → mark paid / failed.
  *
  * One browser page is shared by the serial tests and moved around with in-app navigation (the edge allows only
  * 10 `/v1/auth/*` requests a minute per IP).
@@ -19,6 +20,8 @@ const IPN_SECRET = process.env.E2E_SEPAY_IPN_SECRET ?? 'dev-ipn-secret'
 const ADMIN = { login: 'admin@nexuslive.dev', password: process.env.E2E_SEED_PASSWORD ?? 'nexuslive123' }
 const PASSWORD = 'passw0rdx'
 const REASON = 'E2E kiểm thử: tên chủ tài khoản không khớp'
+const FAIL_REASON = 'E2E kiểm thử: ngân hàng trả lại lệnh chuyển'
+const REFERENCE = 'FT26331.0042'
 const ACCOUNT = { bankCode: 'VCB', accountNumber: '0123456789', accountName: 'NGUYEN VAN AN' }
 
 type Account = { id: string; username: string; email: string; token: string }
@@ -139,11 +142,15 @@ async function orderOf(buyer: Account, id: string): Promise<Order> {
   return (await res.json()).data.order as Order
 }
 
-async function balance(): Promise<number> {
+/** Studio summary (TSD 2026-11-27 §4.5): `balance` = available + held by open payouts, `available` excludes the holds. */
+async function summary(): Promise<{ balance: number; available: number }> {
   const res = await api.get('/v1/studio/monetization/summary?range=7d&tz=Asia/Ho_Chi_Minh', { headers: bearer(creator.token) })
   expect(res.status(), await res.text()).toBe(200)
-  return (await res.json()).data.balance.amount as number
+  const { data } = await res.json()
+  return { balance: data.balance.amount as number, available: data.available.amount as number }
 }
+
+const balance = async () => (await summary()).balance
 
 async function requestPayout(amount: number): Promise<string> {
   const res = await api.post('/v1/studio/monetization/payouts', {
@@ -158,7 +165,13 @@ async function requestPayout(amount: number): Promise<string> {
 async function studioPayout(id: string) {
   const res = await api.get('/v1/studio/monetization/payouts', { headers: bearer(creator.token) })
   expect(res.status()).toBe(200)
-  const items = (await res.json()).data.items as { id: string; status: string; rejectReason: string | null }[]
+  const items = (await res.json()).data.items as {
+    id: string
+    status: string
+    rejectReason: string | null
+    providerRef: string | null
+    failureReason: string | null
+  }[]
   return items.find((p) => p.id === id)
 }
 
@@ -260,7 +273,7 @@ test('a payout request is rejected with a reason after viewing the audited accou
   await expect(page.getByText('Đã từ chối yêu cầu rút tiền')).toBeVisible()
   await expect(detail.getByTestId('payout-decision')).toContainText(`Bị từ chối bởi @${admin.username}`)
   await expect(detail.getByTestId('payout-decision')).toContainText(REASON)
-  await expect(detail.getByRole('button', { name: 'Duyệt — đã chi trả' })).toHaveCount(0)
+  await expect(detail.getByRole('button', { name: 'Duyệt', exact: true })).toHaveCount(0)
 
   // Studio shows the rejection and its reason; the amount is available again.
   expect(await studioPayout(payoutId)).toMatchObject({ status: 'REJECTED', rejectReason: REASON })
@@ -269,32 +282,98 @@ test('a payout request is rejected with a reason after viewing the audited accou
   await expectAuditRow(payoutId, 'Từ chối rút tiền')
 })
 
-test('a payout request is approved as paid out by hand and leaves the channel balance', async () => {
-  const before = await balance()
-  const payoutId = await requestPayout(150_000)
+/** Opens a pending request and approves it: the manual provider moves it straight to PROCESSING. */
+async function approveToProcessing(payoutId: string, amount: number) {
   const name = creator.channel.displayName
-
   await goInApp('/payouts')
-  await openPayoutRow(new RegExp(`^${escape(name)}, ${vnd(150_000)}, Chờ duyệt$`))
-  const detail = page.getByTestId('payout-detail')
+  await openPayoutRow(new RegExp(`^${escape(name)}, ${vnd(amount)}, Chờ duyệt$`))
   await expect(page).toHaveURL(new RegExp(`/payouts/${payoutId}$`))
+  const detail = page.getByTestId('payout-detail')
 
-  await detail.getByRole('button', { name: 'Duyệt — đã chi trả' }).click()
+  await detail.getByRole('button', { name: 'Duyệt', exact: true }).click()
   const dialog = page.getByRole('alertdialog')
-  await expect(dialog.getByText(/Hãy chắc chắn bạn đã \(hoặc sẽ\) chuyển khoản thủ công tới VCB ••••6789/)).toBeVisible()
+  await expect(dialog.getByText(/Yêu cầu chuyển sang Đang chi trả\. Hãy chuyển khoản thủ công tới VCB ••••6789/)).toBeVisible()
   await dialog.getByRole('button', { name: 'Duyệt', exact: true }).click()
   await expect(dialog).toBeHidden()
-  await expect(page.getByText('Đã duyệt yêu cầu rút tiền')).toBeVisible()
-  await expect(detail.getByTestId('payout-decision')).toContainText(`Đã chi trả bởi @${admin.username}`)
+  await expect(page.getByText('Đã duyệt — yêu cầu đang chi trả')).toBeVisible()
+  await expect(detail.locator('[data-status="PROCESSING"]')).toHaveText('Đang chi trả')
+  await expect(detail.getByTestId('payout-decision')).toContainText(`Đã duyệt bởi @${admin.username}`)
+  await expect(detail.getByText('Thủ công')).toBeVisible()
+  await expect(detail.getByRole('button', { name: /^(Duyệt|Từ chối)$/ })).toHaveCount(0)
+  expect(await studioPayout(payoutId)).toMatchObject({ status: 'PROCESSING' })
 
-  expect(await studioPayout(payoutId)).toMatchObject({ status: 'APPROVED' })
-  expect(await balance()).toBe(before - 150_000)
+  return detail
+}
+
+test('a payout is held on request, approved to processing, then marked paid with the transfer reference', async () => {
+  const before = await summary()
+  const payoutId = await requestPayout(150_000)
+  const name = creator.channel.displayName
+  // The amount is held as soon as the request is sent.
+  expect(await summary()).toEqual({ balance: before.balance, available: before.available - 150_000 })
+
+  const detail = await approveToProcessing(payoutId, 150_000)
+
+  await detail.getByRole('button', { name: 'Đã chi', exact: true }).click()
+  const dialog = page.getByRole('alertdialog')
+  const reference = dialog.getByLabel('Mã giao dịch')
+  await expect(reference).toBeFocused()
+  await reference.fill('FT 1')
+  await dialog.getByRole('button', { name: 'Xác nhận đã chi' }).click()
+  await expect(dialog.getByRole('alert')).toHaveText(/Mã giao dịch phải từ 4 đến 64 ký tự/)
+  await reference.fill(REFERENCE)
+  await dialog.getByRole('button', { name: 'Xác nhận đã chi' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('Đã đánh dấu đã chi')).toBeVisible()
+  await expect(detail.locator('[data-status="PAID"]')).toHaveText('Đã chi trả')
+  await expect(detail.getByTestId('payout-reference')).toHaveText(REFERENCE)
+  await expect(detail.getByTestId('payout-decision')).toContainText(`Đã chi trả bởi @${admin.username}`)
+  await expect(detail.getByRole('button', { name: /^(Duyệt|Duyệt lại|Từ chối|Đã chi|Đánh dấu thất bại)$/ })).toHaveCount(0)
+
+  expect(await studioPayout(payoutId)).toMatchObject({ status: 'PAID', providerRef: REFERENCE })
+  // Paid: no longer held, gone from the balance; the available amount does not move again.
+  expect(await summary()).toEqual({ balance: before.balance - 150_000, available: before.available - 150_000 })
+
+  // A second settlement is refused (409 INVALID_STATE / PAYOUT_STATE), nothing changes.
+  const again = await api.post(`/v1/admin/payouts/${payoutId}/mark-failed`, { headers: bearer(admin.token), data: { reason: FAIL_REASON } })
+  expect(again.status(), await again.text()).toBe(409)
+  expect((await again.json()).error).toMatchObject({ code: 'INVALID_STATE', details: { reason: 'PAYOUT_STATE' } })
 
   await page.getByRole('tab', { name: 'Đã chi trả' }).click()
-  await expect(page).toHaveURL(/\/payouts\?status=APPROVED$/)
+  await expect(page).toHaveURL(/\/payouts\?status=PAID$/)
   await expect(page.getByRole('row', { name: new RegExp(`^${escape(name)}, ${vnd(150_000)}, Đã chi trả$`) })).toBeVisible()
 
   await expectAuditRow(payoutId, 'Duyệt rút tiền')
+  await expectAuditRow(payoutId, 'Đánh dấu đã chi')
+})
+
+test('a processing payout is marked failed with a reason and the held amount comes back', async () => {
+  const before = await summary()
+  const payoutId = await requestPayout(120_000)
+  const name = creator.channel.displayName
+
+  const detail = await approveToProcessing(payoutId, 120_000)
+
+  await detail.getByRole('button', { name: 'Đánh dấu thất bại', exact: true }).click()
+  const dialog = page.getByRole('alertdialog')
+  await expect(dialog.getByRole('heading', { name: new RegExp(`^Đánh dấu thất bại yêu cầu rút ${vnd(120_000)} của ${escape(name)}\\?$`) })).toBeVisible()
+  await dialog.getByLabel('Lý do').fill(FAIL_REASON)
+  await dialog.getByRole('button', { name: 'Đánh dấu thất bại', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('Đã đánh dấu chi thất bại')).toBeVisible()
+  await expect(detail.locator('[data-status="FAILED"]')).toHaveText('Thất bại')
+  await expect(detail.getByTestId('payout-decision')).toContainText(`Thất bại — đánh dấu bởi @${admin.username}`)
+  await expect(detail.getByTestId('payout-decision')).toContainText(FAIL_REASON)
+  await expect(detail.getByRole('button', { name: /^(Duyệt|Duyệt lại|Từ chối|Đã chi|Đánh dấu thất bại)$/ })).toHaveCount(0)
+
+  expect(await studioPayout(payoutId)).toMatchObject({ status: 'FAILED', failureReason: FAIL_REASON })
+  expect(await summary()).toEqual(before)
+
+  await page.getByRole('tab', { name: 'Thất bại' }).click()
+  await expect(page).toHaveURL(/\/payouts\?status=FAILED$/)
+  await expect(page.getByRole('row', { name: new RegExp(`^${escape(name)}, ${vnd(120_000)}, Thất bại$`) })).toBeVisible()
+
+  await expectAuditRow(payoutId, 'Đánh dấu chi thất bại')
 })
 
 test('orders to review: money arriving late for another tier, and an amount mismatch', async () => {

@@ -58,7 +58,9 @@
     "ORDER": "Đơn thanh toán",
     "SUBSCRIPTION": "Subscription",
     "TIER": "Tier",
-    "PAYOUT": "Yêu cầu rút tiền"
+    "PAYOUT": "Yêu cầu rút tiền",
+    "GIFT_ITEM": "Vật phẩm",
+    "GIFT": "Quà tặng"
   },
   "action": {
     "CHAT_DELETE": "Xóa tin",
@@ -93,6 +95,9 @@
     "PAYOUT_APPROVED": "Duyệt rút tiền",
     "PAYOUT_REJECTED": "Từ chối rút tiền",
     "PAYOUT_BANK_INFO_VIEWED": "Xem số tài khoản",
+    "PAYOUT_PROCESSING": "Chuyển rút tiền sang chi trả",
+    "PAYOUT_PAID": "Đánh dấu đã chi",
+    "PAYOUT_FAILED": "Đánh dấu chi thất bại",
     "PAYMENT_CAPTURED": "Nhận thanh toán",
     "PAYMENT_AMOUNT_MISMATCH": "Thanh toán lệch số tiền",
     "PAYMENT_NEEDS_REVIEW": "Đơn cần xem lại",
@@ -101,6 +106,9 @@
     "PAYMENT_RECONCILE_MISMATCH": "Đối soát lệch",
     "TIER_UPDATED": "Sửa tier",
     "SUBSCRIPTION_CANCELLED": "Tắt nhắc gia hạn",
-    "SUBSCRIPTION_RESUMED": "Bật lại nhắc gia hạn"
+    "SUBSCRIPTION_RESUMED": "Bật lại nhắc gia hạn",
+    "GIFT_ITEM_CREATED": "Tạo vật phẩm",
+    "GIFT_ITEM_UPDATED": "Sửa vật phẩm",
+    "GIFT_SENT": "Tặng quà"
   }
 }

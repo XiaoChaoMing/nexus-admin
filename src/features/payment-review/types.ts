@@ -3,15 +3,19 @@ import type { Money } from '@/lib/money'
 export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'FAILED' | 'EXPIRED' | 'VOIDED'
 export type FailureReason = 'CANCELLED_BY_USER' | 'DECLINED' | 'EXPIRED' | 'AMOUNT_MISMATCH' | 'PROVIDER_ERROR' | 'UNKNOWN'
 export type PaymentMethod = 'CARD' | 'BANK_TRANSFER' | 'NAPAS_BANK_TRANSFER'
+/** TSD 2026-11-27 §4.5: a wallet top-up has no channel, tier or sub action. */
+export type OrderType = 'SUBSCRIPTION' | 'TOPUP'
 
 /** `AdminOrder` (TSD GĐ6 §5.1): `Order` + buyer id, subscription and PSP reference. The buyer is an id only. */
 export type AdminOrder = {
   id: string
   invoiceNumber: string
-  channelId: string
-  channel: { id: string; handle: string; displayName: string; avatarUrl: string | null }
-  tier: { id: string; level: number; name: string; price: Money; active: boolean }
-  kind: 'NEW' | 'RENEW'
+  orderType: OrderType
+  /** null for TOPUP (also `channel`, `tier`, `kind`). */
+  channelId: string | null
+  channel: { id: string; handle: string; displayName: string; avatarUrl: string | null } | null
+  tier: { id: string; level: number; name: string; price: Money; active: boolean } | null
+  kind: 'NEW' | 'RENEW' | null
   amount: Money
   paymentMethod: PaymentMethod | null
   status: OrderStatus

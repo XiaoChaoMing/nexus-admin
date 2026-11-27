@@ -71,7 +71,10 @@ export function PayoutsPage() {
     {
       id: 'reviewer',
       header: t('table.reviewer'),
-      cell: (p) => (p.reviewedBy ? <UserHandle id={p.reviewedBy.id} /> : <span className="text-subtle-foreground">—</span>),
+      cell: (p) => {
+        const handler = p.settledBy ?? p.reviewedBy
+        return handler ? <UserHandle id={handler.id} /> : <span className="text-subtle-foreground">—</span>
+      },
       className: 'max-w-36 truncate',
     },
   ]

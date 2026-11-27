@@ -13,6 +13,10 @@
     "NEW": "New purchase",
     "RENEW": "Renewal"
   },
+  "orderType": {
+    "SUBSCRIPTION": "Subscription",
+    "TOPUP": "Wallet top-up"
+  },
   "method": {
     "BANK_TRANSFER": "VietQR bank transfer",
     "NAPAS_BANK_TRANSFER": "NAPAS QR",
@@ -44,6 +48,7 @@
     "caption": "Orders to review, newest first. Use the arrow keys to move, Enter to open the details.",
     "invoice": "Order code",
     "buyer": "Buyer",
+    "orderType": "Order type",
     "channel": "Channel",
     "tier": "Order tier",
     "amount": "Amount",
@@ -65,6 +70,7 @@
     "copy": "Copy order code",
     "copied": "Order code copied",
     "copyFailed": "Couldn't copy. Select and copy it manually.",
+    "orderType": "Order type",
     "kind": "Type",
     "tier": "Tier",
     "channel": "Channel",

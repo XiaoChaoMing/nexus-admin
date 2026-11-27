@@ -54,6 +54,10 @@ export const AUDIT_ACTIONS = [
   'PAYOUT_APPROVED',
   'PAYOUT_REJECTED',
   'PAYOUT_BANK_INFO_VIEWED',
+  // Payout settlement (TSD 2026-11-27 §5)
+  'PAYOUT_PROCESSING',
+  'PAYOUT_PAID',
+  'PAYOUT_FAILED',
   'PAYMENT_CAPTURED',
   'PAYMENT_AMOUNT_MISMATCH',
   'PAYMENT_NEEDS_REVIEW',
@@ -63,10 +67,14 @@ export const AUDIT_ACTIONS = [
   'TIER_UPDATED',
   'SUBSCRIPTION_CANCELLED',
   'SUBSCRIPTION_RESUMED',
+  // Gifts (TSD 2026-11-27-donate §5)
+  'GIFT_ITEM_CREATED',
+  'GIFT_ITEM_UPDATED',
+  'GIFT_SENT',
 ] as const
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
-export const RESOURCE_TYPES = ['USER', 'CHANNEL', 'STREAM', 'VOD', 'MESSAGE', 'REPORT', 'CREATOR_APPLICATION', 'ORDER', 'SUBSCRIPTION', 'TIER', 'PAYOUT'] as const
+export const RESOURCE_TYPES = ['USER', 'CHANNEL', 'STREAM', 'VOD', 'MESSAGE', 'REPORT', 'CREATOR_APPLICATION', 'ORDER', 'SUBSCRIPTION', 'TIER', 'PAYOUT', 'GIFT_ITEM', 'GIFT'] as const
 export type ResourceType = (typeof RESOURCE_TYPES)[number]
 
 /** Filters of /audit-log as typed by the admin (dates are local calendar days, `to` inclusive). */

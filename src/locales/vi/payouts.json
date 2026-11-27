@@ -1,17 +1,23 @@
 {
   "title": "Yêu cầu rút tiền",
-  "subtitle": "Duyệt là ghi nhận bạn đã chi trả thủ công — hệ thống không chuyển tiền. Danh sách tự làm mới mỗi 30 giây.",
+  "subtitle": "Duyệt chuyển yêu cầu sang Đang chi trả; chuyển khoản thủ công rồi bấm Đã chi kèm mã giao dịch. Danh sách tự làm mới mỗi 30 giây.",
   "status": {
     "REQUESTED": "Chờ duyệt",
-    "APPROVED": "Đã chi trả",
-    "REJECTED": "Bị từ chối"
+    "APPROVED": "Đã duyệt",
+    "PROCESSING": "Đang chi trả",
+    "PAID": "Đã chi trả",
+    "REJECTED": "Bị từ chối",
+    "FAILED": "Thất bại"
   },
   "tab": {
     "label": "Trạng thái yêu cầu",
     "REQUESTED": "Chờ duyệt",
     "REQUESTED_count": "Chờ duyệt ({{count}})",
-    "APPROVED": "Đã chi trả",
+    "APPROVED": "Đã duyệt",
+    "PROCESSING": "Đang chi trả",
+    "PAID": "Đã chi trả",
     "REJECTED": "Bị từ chối",
+    "FAILED": "Thất bại",
     "ALL": "Tất cả"
   },
   "table": {
@@ -49,7 +55,12 @@
     "account": "Tài khoản nhận",
     "bank": "Ngân hàng",
     "accountName": "Chủ tài khoản",
-    "accountNumber": "Số tài khoản"
+    "accountNumber": "Số tài khoản",
+    "settlement": "Chi trả",
+    "provider": "Kênh chi trả",
+    "providerRef": "Mã giao dịch",
+    "paidAt": "Chi lúc",
+    "providerRetry": "Chưa gửi được lệnh chi tới kênh chi trả. Bấm Duyệt lại để thử lại, hoặc Đánh dấu thất bại để hoàn tiền cho kênh."
   },
   "bank": {
     "reveal": "Hiện đầy đủ",
@@ -66,12 +77,13 @@
     "audit": "Thao tác được ghi vào nhật ký quản trị kèm tên bạn."
   },
   "approve": {
-    "action": "Duyệt — đã chi trả",
+    "action": "Duyệt",
     "title": "Duyệt yêu cầu rút {{amount}} của {{name}}?",
-    "body": "Hãy chắc chắn bạn đã (hoặc sẽ) chuyển khoản thủ công tới {{bank}}. Số dư kênh giảm {{amount}}. Không thể hoàn tác.",
-    "underfunded": "Số dư hiện tại chỉ còn {{balance}}: sau khi duyệt số dư kênh sẽ âm.",
+    "body": "Yêu cầu chuyển sang Đang chi trả. Hãy chuyển khoản thủ công tới {{bank}}, sau đó bấm Đã chi và nhập mã giao dịch.",
+    "underfunded": "Số dư hiện tại chỉ còn {{balance}}, thấp hơn số tiền yêu cầu.",
     "confirm": "Duyệt",
-    "success": "Đã duyệt yêu cầu rút tiền"
+    "success": "Đã duyệt — yêu cầu đang chi trả",
+    "retry": "Duyệt lại"
   },
   "reject": {
     "action": "Từ chối",
@@ -81,13 +93,37 @@
     "success": "Đã từ chối yêu cầu rút tiền"
   },
   "decision": {
-    "approvedBy": "Đã chi trả bởi",
-    "rejectedBy": "Bị từ chối bởi",
+    "APPROVED": "Đã duyệt bởi",
+    "PAID": "Đã chi trả bởi",
+    "REJECTED": "Bị từ chối bởi",
+    "FAILED": "Thất bại — đánh dấu bởi",
     "at": "lúc {{time}}",
     "reason": "Lý do: {{reason}}"
   },
+  "provider": {
+    "MANUAL": "Thủ công"
+  },
+  "markPaid": {
+    "action": "Đã chi",
+    "title": "Xác nhận đã chi {{amount}} cho {{name}}?",
+    "body": "Chỉ xác nhận sau khi đã chuyển khoản {{amount}} tới {{bank}}. Không thể hoàn tác.",
+    "reference": "Mã giao dịch",
+    "hint": "Từ 4 đến 64 ký tự: chữ không dấu, số và . _ / -",
+    "invalid": "Mã giao dịch phải từ 4 đến 64 ký tự, chỉ gồm chữ không dấu, số và . _ / -",
+    "confirm": "Xác nhận đã chi",
+    "success": "Đã đánh dấu đã chi"
+  },
+  "markFailed": {
+    "action": "Đánh dấu thất bại",
+    "title": "Đánh dấu thất bại yêu cầu rút {{amount}} của {{name}}?",
+    "body": "Số tiền được hoàn lại số dư khả dụng của kênh. Creator thấy lý do trong Studio và có thể gửi yêu cầu mới.",
+    "confirm": "Đánh dấu thất bại",
+    "success": "Đã đánh dấu chi thất bại"
+  },
   "errors": {
     "alreadyProcessed": "Yêu cầu đã được xử lý",
-    "notFound": "Yêu cầu không còn tồn tại."
+    "notFound": "Yêu cầu không còn tồn tại.",
+    "stateChanged": "Trạng thái yêu cầu đã thay đổi. Đã tải lại.",
+    "providerUnavailable": "Kênh chi trả đang lỗi. Yêu cầu vẫn ở trạng thái Đã duyệt, hãy thử Duyệt lại sau."
   }
 }

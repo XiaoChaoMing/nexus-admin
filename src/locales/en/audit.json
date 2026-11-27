@@ -58,7 +58,9 @@
     "ORDER": "Order",
     "SUBSCRIPTION": "Subscription",
     "TIER": "Tier",
-    "PAYOUT": "Payout request"
+    "PAYOUT": "Payout request",
+    "GIFT_ITEM": "Gift item",
+    "GIFT": "Gift"
   },
   "action": {
     "CHAT_DELETE": "Message deleted",
@@ -93,6 +95,9 @@
     "PAYOUT_APPROVED": "Payout approved",
     "PAYOUT_REJECTED": "Payout rejected",
     "PAYOUT_BANK_INFO_VIEWED": "Bank account viewed",
+    "PAYOUT_PROCESSING": "Payout sent for processing",
+    "PAYOUT_PAID": "Payout marked paid",
+    "PAYOUT_FAILED": "Payout marked failed",
     "PAYMENT_CAPTURED": "Payment captured",
     "PAYMENT_AMOUNT_MISMATCH": "Payment amount mismatch",
     "PAYMENT_NEEDS_REVIEW": "Order needs review",
@@ -101,6 +106,9 @@
     "PAYMENT_RECONCILE_MISMATCH": "Reconciliation mismatch",
     "TIER_UPDATED": "Tier updated",
     "SUBSCRIPTION_CANCELLED": "Renewal reminders off",
-    "SUBSCRIPTION_RESUMED": "Renewal reminders on"
+    "SUBSCRIPTION_RESUMED": "Renewal reminders on",
+    "GIFT_ITEM_CREATED": "Gift item created",
+    "GIFT_ITEM_UPDATED": "Gift item updated",
+    "GIFT_SENT": "Gift sent"
   }
 }

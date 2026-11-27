@@ -1,0 +1,80 @@
+{
+  "title": "Gift items",
+  "subtitle": "Gifts viewers buy with their wallet balance and send to a channel. A new price does not change past gifts; turn an item off to hide it from the gift picker.",
+  "create": "Add item",
+  "tab": {
+    "label": "Filter items",
+    "ALL": "All",
+    "ACTIVE": "On",
+    "INACTIVE": "Off"
+  },
+  "status": {
+    "active": "On",
+    "inactive": "Off"
+  },
+  "table": {
+    "caption": "Gift items in display order.",
+    "icon": "Icon",
+    "name": "Name",
+    "price": "Price",
+    "sortOrder": "Order",
+    "active": "Status",
+    "updatedAt": "Updated",
+    "actions": "Actions",
+    "edit": "Edit {{name}}",
+    "rowLabel": "{{name}}, {{price}}, {{status}}",
+    "empty": "No gift items yet. Use “Add item” to create one.",
+    "emptyFiltered": "No matching items.",
+    "loadError": "Could not load the gift items."
+  },
+  "toggle": {
+    "activate": "Turn on",
+    "deactivate": "Turn off",
+    "activateLabel": "Turn on {{name}}",
+    "deactivateLabel": "Turn off {{name}}",
+    "activated": "{{name}} is on",
+    "deactivated": "{{name}} is off"
+  },
+  "form": {
+    "createTitle": "Add gift item",
+    "editTitle": "Edit gift item",
+    "description": "Viewers see the name, icon and price in the gift picker.",
+    "name": "Name",
+    "nameHint": "1–{{max}} characters.",
+    "price": "Price (₫)",
+    "priceHint": "A whole number from 1,000 to 5,000,000.",
+    "sortOrder": "Order",
+    "sortOrderHint": "Lower numbers come first.",
+    "icon": "Icon",
+    "active": "Visible to viewers",
+    "activeOn": "Shown in the gift picker.",
+    "activeOff": "Hidden from the gift picker and cannot be sent.",
+    "create": "Create item",
+    "save": "Save changes",
+    "created": "{{name}} created",
+    "updated": "{{name}} saved",
+    "errors": {
+      "name": "The name needs 1 to 40 characters.",
+      "price": "The price must be a whole number from 1,000 to 5,000,000 ₫.",
+      "icon": "Pick an icon.",
+      "sortOrder": "The order must be a whole number."
+    }
+  },
+  "icon": {
+    "heart": "Heart",
+    "rose": "Rose",
+    "star": "Star",
+    "fire": "Fire",
+    "clap": "Applause",
+    "cake": "Cake",
+    "diamond": "Diamond",
+    "crown": "Crown",
+    "trophy": "Trophy",
+    "rocket": "Rocket",
+    "car": "Car",
+    "castle": "Castle"
+  },
+  "errors": {
+    "notFound": "This item no longer exists. The list has been reloaded."
+  }
+}

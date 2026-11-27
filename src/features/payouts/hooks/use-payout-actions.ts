@@ -5,10 +5,10 @@ import { toast } from 'sonner'
 import { useMessage } from '@/i18n/messages'
 import { payoutsApi } from '@/features/payouts/api/payouts-api'
 import { payoutKeys } from '@/features/payouts/hooks/use-payouts'
-import { describePayoutError, type PayoutOperation } from '@/features/payouts/lib/payouts'
+import { describePayoutError, type PayoutAction, type PayoutOperation } from '@/features/payouts/lib/payouts'
 import type { AdminPayout } from '@/features/payouts/types'
 
-export type PayoutDialog = 'approve' | 'reject' | null
+export type PayoutDialog = PayoutAction | null
 
 /** Translated `describePayoutError`. */
 export function usePayoutError() {
@@ -24,8 +24,9 @@ export function usePayoutError() {
 }
 
 /**
- * Approve / reject with the screen rules (brief GĐ6 A2): success → toast + reload queue, panel and badge; decided by
- * another admin (409) → close, toast "Yêu cầu đã được xử lý", reload; reason problems stay in the dialog.
+ * Approve / reject / mark paid / mark failed with the screen rules (brief GĐ6 A2): success → toast + reload queue,
+ * panel and badge; status changed meanwhile (409) or provider down (503) → close, toast, reload; reason or reference
+ * problems stay in the dialog.
  * Unlike GĐ5 actions billing answers 200 with the new state, so no settle delays are needed.
  */
 export function usePayoutActions(payout: AdminPayout | undefined) {
@@ -71,6 +72,18 @@ export function usePayoutActions(payout: AdminPayout | undefined) {
     onError: (err) => fail(err, 'reject'),
   })
 
+  const markPaid = useMutation({
+    mutationFn: (vars: { id: string; reference: string }) => payoutsApi.markPaid(vars.id, vars.reference),
+    onSuccess: (updated) => done(updated, t('markPaid.success')),
+    onError: (err) => fail(err, 'markPaid'),
+  })
+
+  const markFailed = useMutation({
+    mutationFn: (vars: { id: string; reason: string }) => payoutsApi.markFailed(vars.id, vars.reason),
+    onSuccess: (updated) => done(updated, t('markFailed.success')),
+    onError: (err) => fail(err, 'markFailed'),
+  })
+
   return {
     dialog,
     open: (kind: PayoutDialog) => {
@@ -87,5 +100,17 @@ export function usePayoutActions(payout: AdminPayout | undefined) {
       reject.mutate({ id: payout.id, reason })
     },
     rejecting: reject.isPending,
+    markPaid: (reference: string) => {
+      if (!payout) return
+      setDialogError(null)
+      markPaid.mutate({ id: payout.id, reference })
+    },
+    markingPaid: markPaid.isPending,
+    markFailed: (reason: string) => {
+      if (!payout) return
+      setDialogError(null)
+      markFailed.mutate({ id: payout.id, reason })
+    },
+    markingFailed: markFailed.isPending,
   }
 }

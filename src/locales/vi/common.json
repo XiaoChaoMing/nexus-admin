@@ -15,6 +15,7 @@
     "billingGroup": "Thanh toán",
     "payouts": "Rút tiền",
     "paymentReview": "Đơn cần xem lại",
+    "giftItems": "Vật phẩm",
     "pendingPayouts_other": "{{count}} yêu cầu chờ duyệt"
   },
   "topBar": {

@@ -17,6 +17,7 @@ function order(id: string, overrides: Partial<AdminOrder> = {}): AdminOrder {
   return {
     id,
     invoiceNumber: `NXL${id.toUpperCase()}`,
+    orderType: 'SUBSCRIPTION',
     channelId: 'c1',
     channel: { id: 'c1', handle: 'kaelen', displayName: 'Kaelen', avatarUrl: null },
     tier: { id: 't2', level: 2, name: 'Tier 2', price: { amount: 119000, currency: 'VND' }, active: true },
