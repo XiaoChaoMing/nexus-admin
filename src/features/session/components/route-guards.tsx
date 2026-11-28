@@ -28,7 +28,7 @@ export function NoPermissionScreen() {
   return (
     <CenteredLayout>
       <div className="flex flex-col items-center gap-3 text-center" role="alert">
-        <span className="grid size-12 place-items-center rounded-xl bg-destructive/10 text-destructive" aria-hidden>
+        <span className="grid size-12 place-items-center rounded-xl bg-destructive/10 text-destructive-text" aria-hidden>
           <ShieldAlertIcon className="size-6" />
         </span>
         <h1 className="text-headline-md text-foreground">{t('forbidden.title')}</h1>

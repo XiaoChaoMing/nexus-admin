@@ -59,7 +59,7 @@ function OrderBody({ order }: { order: AdminOrder }) {
           <Field label={t('detail.paidAt')}>{paid ? formatTimeDate(paid, { seconds: true }) : '—'}</Field>
           {order.failureReason && (
             <Field label={t('detail.failureReason')}>
-              <span className="font-medium text-destructive">{t(`failureReason.${order.failureReason}`)}</span>
+              <span className="font-medium text-destructive-text">{t(`failureReason.${order.failureReason}`)}</span>
             </Field>
           )}
           {order.pspRef && <Field label={t('detail.pspRef')}>{order.pspRef}</Field>}

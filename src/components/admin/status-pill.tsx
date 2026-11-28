@@ -6,7 +6,7 @@ export type PillTone = 'warning' | 'success' | 'destructive' | 'cyan' | 'neutral
 const TONE: Record<PillTone, string> = {
   warning: 'bg-warning/15 text-warning',
   success: 'bg-success/15 text-success',
-  destructive: 'bg-destructive/15 text-destructive',
+  destructive: 'bg-destructive/15 text-destructive-text',
   cyan: 'bg-cyan/15 text-cyan',
   neutral: 'bg-muted-foreground/15 text-muted-foreground',
 }

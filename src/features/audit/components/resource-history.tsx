@@ -12,7 +12,7 @@ export function ResourceHistory({ resourceId }: { resourceId: string }) {
   const { data, isPending, error } = useResourceHistory(resourceId)
 
   if (isPending) return <Skeleton className="h-10 w-full" />
-  if (error) return <p className="text-body-sm text-destructive">{t('table.loadError')}</p>
+  if (error) return <p className="text-body-sm text-destructive-text">{t('table.loadError')}</p>
 
   return (
     <div className="flex flex-col gap-2">

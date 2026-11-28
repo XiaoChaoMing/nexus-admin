@@ -17,6 +17,7 @@ import { PayoutsPage } from '@/features/payouts/components/payouts-page'
 import { payoutKeys } from '@/features/payouts/hooks/use-payouts'
 import type { AdminPayout } from '@/features/payouts/types'
 import { reportKeys } from '@/features/reports/hooks/use-reports'
+import { UserHandle } from '@/features/users/components/user-handle'
 import { userKeys } from '@/features/users/hooks/use-users'
 
 beforeAll(async () => {
@@ -92,6 +93,15 @@ describe('status badges', () => {
     expect(renderToStaticMarkup(<PayoutStatusBadge status="PAID" />)).toContain('Đã chi trả')
     expect(renderToStaticMarkup(<PayoutStatusBadge status="FAILED" />)).toContain('Thất bại')
     expect(renderToStaticMarkup(<OrderStatusBadge status="VOIDED" />)).toContain('Giao dịch bị hủy')
+  })
+})
+
+describe('UserHandle', () => {
+  it('stays phrasing content while loading, so it can sit inside <p>', () => {
+    const html = render(<p><UserHandle id="u-unknown" /></p>, () => {})
+
+    expect(html).toMatch(/^<p><span aria-hidden="true" class="[^"]*animate-pulse/)
+    expect(html).not.toContain('<div')
   })
 })
 
@@ -203,7 +213,7 @@ describe('PayoutsPage', () => {
     expect(html).toMatch(/Đã duyệt.*Đang chi trả.*Đã chi trả.*Bị từ chối.*Thất bại.*Tất cả/s)
     expect(html).toContain('VCB ••••6789')
     expect(html).toContain('Số dư hiện tại')
-    expect(html).toMatch(/text-destructive[^>]*>180\.000 ₫/)
+    expect(html).toMatch(/text-destructive-text[^>]*>180\.000 ₫/)
     expect(html).toContain('aria-label="Kaelen, 100.000 ₫, Chờ duyệt"')
     expect(html).toContain('Đã hiện tất cả.')
     expect(html).toContain('Chọn một yêu cầu trong danh sách để xem chi tiết.')

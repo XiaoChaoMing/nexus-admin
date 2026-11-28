@@ -118,14 +118,14 @@ export function AdminActionDialog({
                 id={`${id}-counter`}
                 className={cn(
                   'tabular-nums',
-                  length > ADMIN_REASON_MAX || (length > 0 && length < ADMIN_REASON_MIN) ? 'text-destructive' : 'text-subtle-foreground',
+                  length > ADMIN_REASON_MAX || (length > 0 && length < ADMIN_REASON_MIN) ? 'text-destructive-text' : 'text-subtle-foreground',
                 )}
               >
                 {t('reason.counter', { length, max: ADMIN_REASON_MAX })}
               </span>
             </div>
             {fieldError && (
-              <p id={`${id}-error`} role="alert" className="text-label-sm text-destructive">
+              <p id={`${id}-error`} role="alert" className="text-label-sm text-destructive-text">
                 {fieldError}
               </p>
             )}

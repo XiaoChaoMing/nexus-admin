@@ -11,7 +11,7 @@ export function ChannelStatusBadge({ status }: { status: ChannelStatus }) {
       {t('status.ACTIVE')}
     </Badge>
   ) : (
-    <Badge variant="outline" className="border-destructive/60 text-destructive" data-status="SUSPENDED">
+    <Badge variant="outline" className="border-destructive/60 text-destructive-text" data-status="SUSPENDED">
       {t('status.SUSPENDED')}
     </Badge>
   )

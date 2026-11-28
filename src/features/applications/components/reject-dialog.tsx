@@ -87,13 +87,13 @@ export function RejectDialog({ open, username, loading, error, onConfirm, onClos
               </span>
               <span
                 id={`${id}-counter`}
-                className={cn('tabular-nums', length > REASON_MAX || (length > 0 && length < REASON_MIN) ? 'text-destructive' : 'text-subtle-foreground')}
+                className={cn('tabular-nums', length > REASON_MAX || (length > 0 && length < REASON_MIN) ? 'text-destructive-text' : 'text-subtle-foreground')}
               >
                 {t('reject.counter', { length, max: REASON_MAX })}
               </span>
             </div>
             {fieldError && (
-              <p id={`${id}-error`} role="alert" className="text-label-sm text-destructive">
+              <p id={`${id}-error`} role="alert" className="text-label-sm text-destructive-text">
                 {fieldError}
               </p>
             )}

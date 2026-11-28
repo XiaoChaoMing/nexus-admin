@@ -44,7 +44,7 @@ function InvoiceSearch({ value, onSearch }: { value: string; onSearch: (q: strin
         onChange={(e) => setDraft(e.target.value)}
       />
       {invalid && (
-        <p role="alert" className="text-label-sm text-destructive">
+        <p role="alert" className="text-label-sm text-destructive-text">
           {t('filter.invoiceInvalid')}
         </p>
       )}

@@ -17,8 +17,8 @@ const buttonVariants = cva(
         secondary: 'border border-border bg-secondary text-secondary-foreground hover:border-border-strong',
         outline: 'border border-border bg-transparent text-foreground hover:bg-accent',
         ghost: 'text-muted-foreground hover:bg-accent hover:text-foreground',
-        destructive: 'bg-destructive text-white hover:bg-destructive/90',
-        live: 'border border-live bg-transparent text-live hover:bg-live hover:text-white',
+        destructive: 'bg-destructive-fill text-white hover:bg-destructive-fill/90',
+        live: 'border border-live bg-transparent text-live-text hover:bg-live-fill hover:text-white',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {

@@ -46,7 +46,7 @@ function SidebarItem({ item, counts }: { item: NavItem; counts: Counts }) {
               variant="warning"
               aria-hidden
               data-testid={item.badge === 'pendingPayouts' ? 'pending-payouts-badge' : 'open-reports-badge'}
-              className="tabular-nums max-xl:absolute max-xl:-top-1 max-xl:-right-1 max-xl:px-1 max-xl:py-0 max-xl:text-[10px]"
+              className="tabular-nums max-xl:absolute max-xl:-top-1 max-xl:-right-1 max-xl:px-1 max-xl:py-0 max-xl:text-caption"
             >
               {countLabel(count)}
             </Badge>

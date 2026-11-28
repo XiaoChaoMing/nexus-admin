@@ -52,7 +52,7 @@ export function PayoutsPage() {
             id: 'balance',
             header: t('table.balance'),
             cell: (p: AdminPayout) => (
-              <span className={cn(isUnderfunded(p) && 'font-semibold text-destructive')}>
+              <span className={cn(isUnderfunded(p) && 'font-semibold text-destructive-text')}>
                 {formatMoney(p.balance)}
                 {isUnderfunded(p) && <span className="sr-only"> ({t('table.underfunded')})</span>}
               </span>

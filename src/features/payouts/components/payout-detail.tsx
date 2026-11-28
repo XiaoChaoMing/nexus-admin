@@ -49,7 +49,7 @@ function Decision({ payout }: { payout: AdminPayout }) {
 
   return (
     <div data-testid="payout-decision" className="flex items-start gap-2.5 rounded-lg bg-background px-3.5 py-3 text-body-sm text-foreground">
-      <Icon className={cn('mt-0.5 size-4.5 shrink-0', failed ? 'text-destructive' : 'text-success')} aria-hidden />
+      <Icon className={cn('mt-0.5 size-4.5 shrink-0', failed ? 'text-destructive-text' : 'text-success')} aria-hidden />
       <p className="min-w-0">
         {t(`decision.${verb}`)} {by}
         {at && ` ${t('decision.at', { time: formatTimeDate(at) })}`}
@@ -116,12 +116,12 @@ function PayoutBody({ payout }: { payout: AdminPayout }) {
             <span className="font-semibold">{amount}</span>
           </Field>
           <Field label={t('detail.balance')}>
-            <span className={cn(underfunded && 'font-semibold text-destructive')} data-testid="payout-balance">
+            <span className={cn(underfunded && 'font-semibold text-destructive-text')} data-testid="payout-balance">
               {formatMoney(payout.balance)}
             </span>
           </Field>
           <Field label={open ? t('detail.availableAfter') : t('detail.available')}>
-            <span className={cn(payout.available.amount < 0 && 'text-destructive')}>{formatMoney(payout.available)}</span>
+            <span className={cn(payout.available.amount < 0 && 'text-destructive-text')}>{formatMoney(payout.available)}</span>
           </Field>
         </dl>
         {underfunded && (

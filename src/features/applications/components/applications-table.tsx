@@ -152,7 +152,7 @@ export function ApplicationsTable({
 
       {!loading && error && (
         <div role="alert" className="flex items-center justify-between gap-3 border-t px-4 py-3 text-body-md">
-          <span className="text-destructive">{error}</span>
+          <span className="text-destructive-text">{error}</span>
           <Button size="sm" variant="outline" onClick={onRetry}>
             {t('common:actions.retry')}
           </Button>

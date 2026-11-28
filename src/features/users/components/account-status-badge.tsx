@@ -24,7 +24,7 @@ export function AccountStatusBadge({ status, lockedUntil }: { status: UserStatus
       )
     case 'LOCKED':
       return (
-        <Badge variant="outline" className="border-destructive/60 text-destructive" data-status="LOCKED">
+        <Badge variant="outline" className="border-destructive/60 text-destructive-text" data-status="LOCKED">
           {state.until ? t('status.lockedUntil', { time: formatDateTime(state.until) }) : t('status.lockedForever')}
         </Badge>
       )

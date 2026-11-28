@@ -65,7 +65,7 @@ export function BankAccountFields({ payout }: { payout: AdminPayout }) {
         </p>
       )}
       {error && (
-        <p className="flex items-center gap-2 text-body-sm text-destructive" role="alert">
+        <p className="flex items-center gap-2 text-body-sm text-destructive-text" role="alert">
           <CircleAlertIcon className="size-4 shrink-0" aria-hidden />
           {error}
         </p>

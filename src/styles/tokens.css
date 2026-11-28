@@ -31,7 +31,7 @@
 
   --muted: #202024;
   --muted-foreground: #a1a1aa;
-  --subtle-foreground: #71717a;
+  --subtle-foreground: #8e8e95; /* ≥ 4.5:1 on background, surface, card and accent (was #71717a, 3.0–4.0) */
 
   /* shadcn "accent" is the hover fill, not the brand colour (brand = primary). */
   --accent: #28282d;
@@ -44,12 +44,18 @@
   /* Broadcast Live: LIVE tags, record dots and destructive actions only. */
   --live: #ef4444;
   --destructive: #ef4444;
+  /* Red by role: #ef4444 stays for dots, borders and tints (non-text, ≥ 3:1). Text on dark surfaces and solid
+     fills under white text need their own shade to reach 4.5:1. */
+  --destructive-text: #f87171;
+  --destructive-fill: #dc2626;
+  --live-text: #f87171;
+  --live-fill: #dc2626;
   --success: #10b981;
   --warning: #f59e0b;
 
   --border: #2d2d32;
   --border-strong: #a1a1aa;
-  --input: #2d2d32;
+  --input: #71717a; /* field border ≥ 3:1 against background, surface and card (WCAG 1.4.11) */
   --ring: #00f59b;
 
   /* 8px: cards and primary buttons. Controls 6px, panels 10–12px (see @theme). */
@@ -81,6 +87,10 @@
   --color-cyan-foreground: var(--cyan-foreground);
   --color-live: var(--live);
   --color-destructive: var(--destructive);
+  --color-destructive-text: var(--destructive-text);
+  --color-destructive-fill: var(--destructive-fill);
+  --color-live-text: var(--live-text);
+  --color-live-fill: var(--live-fill);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-border: var(--border);
@@ -111,6 +121,8 @@
   --text-headline-sm--line-height: 1.375rem;
   --text-headline-sm--font-weight: 600;
   --text-headline-sm--letter-spacing: -0.01em;
+  /* 11px meta labels (uppercase section titles, badges, bottom nav); font size only, the line height stays local. */
+  --text-caption: 0.6875rem;
   --text-body-lg: 1rem;
   --text-body-lg--line-height: 1.5rem;
   --text-body-md: 0.875rem;
@@ -136,7 +148,7 @@
   --color-fg: var(--foreground);
   --color-fg-secondary: var(--muted-foreground);
   --color-fg-muted: var(--subtle-foreground);
-  --color-error: var(--destructive);
+  --color-error: var(--destructive-text);
   --radius-button: var(--radius);
   --radius-card: var(--radius);
   --radius-modal: 0.75rem;

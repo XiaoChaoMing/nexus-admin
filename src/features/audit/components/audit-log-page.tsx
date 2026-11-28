@@ -122,7 +122,7 @@ function AuditFilterForm({ filters, problem, onApply }: AuditFilterFormProps) {
         )}
       </FilterBar>
       {problemText && (
-        <p role="alert" className="mt-2 text-label-sm text-destructive">
+        <p role="alert" className="mt-2 text-label-sm text-destructive-text">
           {problemText}
         </p>
       )}
