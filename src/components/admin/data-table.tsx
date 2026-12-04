@@ -41,7 +41,7 @@ type DataTableProps<T> = {
 }
 
 const th = 'h-10 px-3 text-left text-label-sm font-semibold whitespace-nowrap text-muted-foreground'
-const td = 'px-3 py-3 align-middle'
+const td = 'px-3 py-2 align-middle'
 
 /**
  * Table of the admin console (brief GĐ5 A0): 10px frame, 40px header on the card tone, hover fill, the selected row

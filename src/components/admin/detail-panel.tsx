@@ -13,7 +13,10 @@ type DetailPanelProps = {
   children: ReactNode
 }
 
-/** Right-hand panel (420px on desktop, a drawer over the table below 1280px). */
+/**
+ * Right-hand panel: 420px on desktop, held under the 60px top bar while the table scrolls (its body scrolls on its own);
+ * a drawer over the table below 1280px.
+ */
 export function DetailPanel({ label, heading, testId, onClose, children }: DetailPanelProps) {
   const { t } = useTranslation()
 
@@ -21,15 +24,15 @@ export function DetailPanel({ label, heading, testId, onClose, children }: Detai
     <aside
       aria-label={label}
       data-testid={testId}
-      className="flex min-w-0 flex-col rounded-panel border border-border bg-surface max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:z-40 max-xl:w-[min(460px,100%)] max-xl:overflow-y-auto max-xl:rounded-none max-xl:border-y-0 max-xl:border-r-0"
+      className="flex min-w-0 flex-col overflow-hidden rounded-panel border border-border bg-surface xl:sticky xl:top-21 xl:max-h-[calc(100dvh-6.75rem)] max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:z-40 max-xl:w-[min(460px,100%)] max-xl:rounded-none max-xl:border-y-0 max-xl:border-r-0"
     >
-      <header className="flex items-center justify-between gap-2 border-b px-5 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b px-5 py-3">
         <h2 className="min-w-0 truncate text-headline-sm text-foreground">{heading}</h2>
         <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={t('detail.close')}>
           <XIcon />
         </Button>
       </header>
-      <div className="flex flex-col gap-5 p-5">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5">{children}</div>
     </aside>
   )
 }

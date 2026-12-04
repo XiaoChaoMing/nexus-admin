@@ -1,19 +1,20 @@
 import { useTranslation } from 'react-i18next'
 import { BadgeCheckIcon, CircleDashedIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { StatusPill } from '@/components/admin/status-pill'
 
+/** Verified is the normal case and stays quiet; an unverified email is the one to notice. */
 export function VerifiedBadge({ verified }: { verified: boolean }) {
   const { t } = useTranslation('applications')
 
   return verified ? (
-    <Badge variant="outline" className="border-success/50 text-success">
-      <BadgeCheckIcon aria-hidden />
+    <StatusPill tone="quiet">
+      <BadgeCheckIcon className="text-success" aria-hidden />
       {t('verified')}
-    </Badge>
+    </StatusPill>
   ) : (
-    <Badge variant="secondary">
+    <StatusPill tone="warning">
       <CircleDashedIcon aria-hidden />
       {t('unverified')}
-    </Badge>
+    </StatusPill>
   )
 }

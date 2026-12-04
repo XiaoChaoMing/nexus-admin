@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatShortDateTime, formatTimeDate } from '@/lib/format'
+import { formatDateTime, formatShortDateTime, formatTimeDate } from '@/lib/format'
 import { formatMoney } from '@/lib/money'
 
 // Built from local wall-clock values so the assertions hold in any time zone.
@@ -16,12 +16,16 @@ describe('formatMoney', () => {
 })
 
 describe('GĐ6 date formats', () => {
-  it('formats table cells as day/month · time', () => {
-    expect(formatShortDateTime(at(2026, 10, 16, 20, 30), 'vi-VN')).toBe('16/10 · 20:30')
+  it('formats table cells as day/month · time, adding the year only outside the current one', () => {
+    const now = new Date(2026, 11, 2)
+    expect(formatShortDateTime(at(2026, 10, 16, 20, 30), 'vi-VN', now)).toBe('16/10 · 20:30')
+    expect(formatShortDateTime(at(2025, 12, 31, 23, 5), 'vi-VN', now)).toBe('31/12/2025 · 23:05')
+    expect(formatShortDateTime(at(2025, 12, 31, 23, 5), 'en-US', now)).toBe('12/31/2025 · 23:05')
     expect(formatShortDateTime(null)).toBe('')
   })
 
   it('puts the time before the date in panels, with seconds on demand', () => {
+    expect(formatDateTime(at(2026, 10, 16, 20, 30), 'vi-VN')).toBe('20:30, 16/10/2026')
     expect(formatTimeDate(at(2026, 10, 16, 20, 30), {}, 'vi-VN')).toBe('20:30, 16/10/2026')
     expect(formatTimeDate(at(2026, 10, 16, 20, 40, 12), { seconds: true }, 'vi-VN')).toBe('20:40:12, 16/10/2026')
     expect(formatTimeDate(at(2026, 10, 16, 9, 5), {}, 'en-US')).toBe('09:05, 10/16/2026')

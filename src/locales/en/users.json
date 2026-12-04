@@ -45,7 +45,6 @@
   },
   "detail": {
     "label": "User details",
-    "placeholder": "Pick a user in the list to see their details.",
     "notFound": "This user was not found.",
     "loadError": "Could not load the user.",
     "account": "Account",

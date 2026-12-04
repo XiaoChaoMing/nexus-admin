@@ -5,11 +5,13 @@ import type { Money } from '@/lib/money'
  * FAILED (from APPROVED or PROCESSING). APPROVED only lasts while the provider call failed; approving again retries it.
  */
 export type PayoutStatus = 'REQUESTED' | 'APPROVED' | 'PROCESSING' | 'PAID' | 'REJECTED' | 'FAILED'
-export const PAYOUT_STATUSES: readonly PayoutStatus[] = ['REQUESTED', 'APPROVED', 'PROCESSING', 'PAID', 'REJECTED', 'FAILED']
 
-/** Tabs of the queue: one per status (Chờ duyệt is the default, oldest first) plus Tất cả (newest first). */
-export type PayoutTab = PayoutStatus | 'ALL'
-export const PAYOUT_TABS: readonly PayoutTab[] = [...PAYOUT_STATUSES, 'ALL']
+/**
+ * Tabs of the queue: one per status (Chờ duyệt is the default, oldest first) plus Tất cả (newest first). APPROVED has no
+ * tab: approving goes straight on to PROCESSING, and a payout stuck there shows as Đang chi trả with a retry banner.
+ */
+export type PayoutTab = Exclude<PayoutStatus, 'APPROVED'> | 'ALL'
+export const PAYOUT_TABS: readonly PayoutTab[] = ['REQUESTED', 'PROCESSING', 'PAID', 'REJECTED', 'FAILED', 'ALL']
 
 export type ChannelRef = { id: string; handle: string; displayName: string; avatarUrl: string | null }
 

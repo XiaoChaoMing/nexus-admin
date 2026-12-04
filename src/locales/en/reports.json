@@ -54,7 +54,6 @@
   },
   "detail": {
     "label": "Report details",
-    "placeholder": "Pick a report in the list to see its details.",
     "notFound": "This report was not found.",
     "loadError": "Could not load the report.",
     "reportedAt": "Reported at {{time}}",

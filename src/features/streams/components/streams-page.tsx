@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { ExternalLinkIcon } from 'lucide-react'
 import { DataTable, type Column } from '@/components/admin/data-table'
 import { AdminPage } from '@/components/admin/page-layout'
+import { StatusPill } from '@/components/admin/status-pill'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatCount, formatElapsed } from '@/lib/format'
@@ -62,8 +63,8 @@ export function StreamsPage() {
           <span className="flex min-w-0 flex-col gap-1">
             <span className="line-clamp-2 font-medium text-foreground">{s.title}</span>
             <span className="flex flex-wrap gap-1">
-              {s.status === 'INTERRUPTED' ? <Badge variant="warning">{t('status.INTERRUPTED')}</Badge> : <Badge variant="live">{t('status.LIVE')}</Badge>}
-              {s.isMature && <Badge variant="outline">18+</Badge>}
+              {s.status === 'INTERRUPTED' ? <StatusPill tone="warning">{t('status.INTERRUPTED')}</StatusPill> : <Badge variant="live">{t('status.LIVE')}</Badge>}
+              {s.isMature && <StatusPill tone="neutral">18+</StatusPill>}
             </span>
           </span>
         </span>
@@ -120,7 +121,7 @@ export function StreamsPage() {
             <ExternalLinkIcon className="size-3.5" aria-hidden />
           </a>
           {takenDown.has(s.id) ? (
-            <Badge variant="secondary">{t('takedown.pending')}</Badge>
+            <StatusPill tone="neutral">{t('takedown.pending')}</StatusPill>
           ) : (
             <Button
               size="sm"

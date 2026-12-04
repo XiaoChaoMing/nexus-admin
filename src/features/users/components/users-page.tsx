@@ -65,7 +65,6 @@ export function UsersPage() {
       </FilterBar>
 
       <MasterDetail
-        placeholder={t('detail.placeholder')}
         onClose={close}
         table={
           <DataTable

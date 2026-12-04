@@ -45,7 +45,6 @@
   },
   "detail": {
     "label": "Chi tiết người dùng",
-    "placeholder": "Chọn một người dùng trong danh sách để xem chi tiết.",
     "notFound": "Không tìm thấy người dùng này.",
     "loadError": "Không tải được thông tin người dùng.",
     "account": "Tài khoản",

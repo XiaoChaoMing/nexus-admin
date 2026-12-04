@@ -5,7 +5,7 @@ import type { PayoutStatus } from '@/features/payouts/types'
 /** Badge/Payout Status, always with its text: waiting on an admin (amber) · at the provider (cyan) · paid (green) · ended unpaid (red). */
 const TONE: Record<PayoutStatus, PillTone> = {
   REQUESTED: 'warning',
-  APPROVED: 'warning',
+  APPROVED: 'cyan',
   PROCESSING: 'cyan',
   PAID: 'success',
   REJECTED: 'destructive',

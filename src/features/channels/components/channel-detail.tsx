@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ExternalLinkIcon, PauseCircleIcon, PlayCircleIcon } from 'lucide-react'
 import { DetailError, DetailPanel, DetailSkeleton, Field, Section } from '@/components/admin/detail-panel'
+import { StatusPill } from '@/components/admin/status-pill'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { isApiError } from '@/lib/api-error'
@@ -38,7 +39,7 @@ export function ChannelDetailPanel({ id, onClose }: { id: string; onClose: () =>
             <span className="mt-1 flex flex-wrap items-center gap-2" aria-live="polite">
               <ChannelStatusBadge status={channel.status} />
               {channel.currentStreamId && <Badge variant="live">{t('detail.live')}</Badge>}
-              {applying && <Badge variant="secondary">{t('common:applying')}</Badge>}
+              {applying && <StatusPill tone="neutral">{t('common:applying')}</StatusPill>}
             </span>
           </div>
         </div>

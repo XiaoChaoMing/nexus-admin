@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { TriangleAlertIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { StatusPill } from '@/components/admin/status-pill'
 import { formatClock, formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { authorFromLabel } from '@/features/reports/lib/labels'
@@ -60,11 +60,11 @@ export function EvidenceList({ report }: EvidenceListProps) {
               </time>
               <span className="font-semibold text-foreground">{name}</span>
               {reported && (
-                <Badge variant="outline" className="border-warning/60 text-warning">
+                <StatusPill tone="warning">
                   {t('evidence.reported')}
-                </Badge>
+                </StatusPill>
               )}
-              {m.deleted && <Badge variant="secondary">{t('evidence.deleted')}</Badge>}
+              {m.deleted && <StatusPill tone="neutral">{t('evidence.deleted')}</StatusPill>}
             </div>
             <p className="mt-0.5 break-words whitespace-pre-wrap text-foreground">{m.body}</p>
           </li>

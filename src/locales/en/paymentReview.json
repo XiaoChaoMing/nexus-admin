@@ -62,7 +62,6 @@
   },
   "detail": {
     "label": "Order details",
-    "placeholder": "Select an order in the list to see its details.",
     "notFound": "This order is not among the orders to review.",
     "loadError": "Couldn't load the order.",
     "order": "Order",

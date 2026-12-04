@@ -54,7 +54,6 @@
   },
   "detail": {
     "label": "Chi tiết báo cáo",
-    "placeholder": "Chọn một báo cáo trong danh sách để xem chi tiết.",
     "notFound": "Không tìm thấy báo cáo này.",
     "loadError": "Không tải được chi tiết báo cáo.",
     "reportedAt": "Báo cáo lúc {{time}}",

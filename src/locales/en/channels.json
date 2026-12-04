@@ -29,7 +29,6 @@
   },
   "detail": {
     "label": "Channel details",
-    "placeholder": "Pick a channel in the list to see its details.",
     "notFound": "This channel was not found.",
     "loadError": "Could not load the channel.",
     "live": "Live",

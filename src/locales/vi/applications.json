@@ -36,7 +36,6 @@
   "detail": {
     "label": "Chi tiết đơn",
     "close": "Đóng chi tiết",
-    "placeholder": "Chọn một đơn trong danh sách để xem chi tiết.",
     "notFound": "Không tìm thấy đơn này.",
     "loadError": "Không tải được chi tiết đơn.",
     "account": "Tài khoản",
@@ -50,7 +49,6 @@
     "birthDateWithAge": "{{date}} ({{age}})",
     "note": "Ghi chú",
     "noNote": "Không có ghi chú",
-    "status": "Trạng thái",
     "submittedAt": "Ngày nộp",
     "reviewedAt": "Ngày xử lý",
     "rejectReason": "Lý do từ chối",

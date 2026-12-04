@@ -78,7 +78,6 @@ export function ChannelsPage() {
       </FilterBar>
 
       <MasterDetail
-        placeholder={t('detail.placeholder')}
         onClose={close}
         table={
           <DataTable

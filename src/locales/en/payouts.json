@@ -3,7 +3,7 @@
   "subtitle": "Approving moves the request to Processing; transfer the money by hand, then mark it paid with the transfer reference. The list refreshes every 30 seconds.",
   "status": {
     "REQUESTED": "Pending",
-    "APPROVED": "Approved",
+    "APPROVED": "Processing",
     "PROCESSING": "Processing",
     "PAID": "Paid out",
     "REJECTED": "Rejected",
@@ -13,7 +13,6 @@
     "label": "Request status",
     "REQUESTED": "Pending",
     "REQUESTED_count": "Pending ({{count}})",
-    "APPROVED": "Approved",
     "PROCESSING": "Processing",
     "PAID": "Paid out",
     "REJECTED": "Rejected",
@@ -38,7 +37,6 @@
   },
   "detail": {
     "label": "Payout request details",
-    "placeholder": "Select a request in the list to see its details.",
     "notFound": "This request was not found.",
     "loadError": "Couldn't load the request.",
     "requestedAt": "Requested at {{time}}",

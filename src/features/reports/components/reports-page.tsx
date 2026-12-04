@@ -5,7 +5,7 @@ import { FilterBar, FilterSelect } from '@/components/admin/filter-bar'
 import { AdminPage, MasterDetail } from '@/components/admin/page-layout'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { formatDateTime } from '@/lib/format'
+import { formatShortDateTime } from '@/lib/format'
 import { useErrorMessage } from '@/features/session/hooks/use-error-message'
 import { ReportDetailPanel } from '@/features/reports/components/report-detail'
 import { ReportStatusBadge, ReportTarget } from '@/features/reports/components/report-badges'
@@ -43,7 +43,7 @@ export function ReportsPage() {
     {
       id: 'createdAt',
       header: t('table.createdAt'),
-      cell: (r) => <time dateTime={r.createdAt}>{formatDateTime(r.createdAt)}</time>,
+      cell: (r) => <time dateTime={r.createdAt}>{formatShortDateTime(r.createdAt)}</time>,
       className: 'whitespace-nowrap text-muted-foreground',
     },
   ]
@@ -84,7 +84,6 @@ export function ReportsPage() {
       </FilterBar>
 
       <MasterDetail
-        placeholder={t('detail.placeholder')}
         onClose={close}
         table={
           <DataTable

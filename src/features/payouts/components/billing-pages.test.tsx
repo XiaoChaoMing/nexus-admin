@@ -88,7 +88,7 @@ function render(ui: ReactNode, seed: (client: QueryClient) => void, path = '/') 
 describe('status badges', () => {
   it('always carry text', () => {
     expect(renderToStaticMarkup(<PayoutStatusBadge status="REQUESTED" />)).toMatch(/data-status="REQUESTED"[^>]*>Chờ duyệt</)
-    expect(renderToStaticMarkup(<PayoutStatusBadge status="APPROVED" />)).toContain('Đã duyệt')
+    expect(renderToStaticMarkup(<PayoutStatusBadge status="APPROVED" />)).toContain('Đang chi trả')
     expect(renderToStaticMarkup(<PayoutStatusBadge status="PROCESSING" />)).toContain('Đang chi trả')
     expect(renderToStaticMarkup(<PayoutStatusBadge status="PAID" />)).toContain('Đã chi trả')
     expect(renderToStaticMarkup(<PayoutStatusBadge status="FAILED" />)).toContain('Thất bại')
@@ -210,13 +210,15 @@ describe('PayoutsPage', () => {
 
     expect(html).toContain('Yêu cầu rút tiền')
     expect(html).toContain('Chờ duyệt (2)')
-    expect(html).toMatch(/Đã duyệt.*Đang chi trả.*Đã chi trả.*Bị từ chối.*Thất bại.*Tất cả/s)
+    expect(html).toMatch(/Chờ duyệt \(2\).*Đang chi trả.*Đã chi trả.*Bị từ chối.*Thất bại.*Tất cả/s)
+    expect(html).not.toContain('Đã duyệt')
     expect(html).toContain('VCB ••••6789')
     expect(html).toContain('Số dư hiện tại')
     expect(html).toMatch(/text-destructive-text[^>]*>180\.000 ₫/)
     expect(html).toContain('aria-label="Kaelen, 100.000 ₫, Chờ duyệt"')
     expect(html).toContain('Đã hiện tất cả.')
-    expect(html).toContain('Chọn một yêu cầu trong danh sách để xem chi tiết.')
+    // No row selected: the table takes the whole width, no empty panel beside it.
+    expect(html).not.toContain('xl:grid-cols-')
   })
 })
 

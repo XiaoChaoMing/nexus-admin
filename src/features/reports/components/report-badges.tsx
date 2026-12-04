@@ -1,24 +1,24 @@
 import { useTranslation } from 'react-i18next'
 import { FilmIcon, FlagIcon, MessageSquareTextIcon, RadioTowerIcon, TvIcon, UserIcon, type LucideIcon } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { StatusPill, type PillTone } from '@/components/admin/status-pill'
 import { cn } from '@/lib/utils'
 import type { AdminReport, ReportStatus, TargetType } from '@/features/reports/types'
 
 /** Badge/Report Status: Mới (warning) · Đang xử lý (cyan) · Đã xử lý (success) · Đã bỏ qua (neutral); always with text. */
-const STATUS_VARIANT: Record<ReportStatus, 'warning' | 'cyan' | 'success' | 'secondary'> = {
+const STATUS_TONE: Record<ReportStatus, PillTone> = {
   OPEN: 'warning',
   IN_REVIEW: 'cyan',
   RESOLVED: 'success',
-  DISMISSED: 'secondary',
+  DISMISSED: 'neutral',
 }
 
 export function ReportStatusBadge({ status }: { status: ReportStatus }) {
   const { t } = useTranslation('reports')
 
   return (
-    <Badge variant={STATUS_VARIANT[status]} data-status={status}>
+    <StatusPill tone={STATUS_TONE[status]} data-status={status}>
       {t(`status.${status}`)}
-    </Badge>
+    </StatusPill>
   )
 }
 

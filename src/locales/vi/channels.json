@@ -29,7 +29,6 @@
   },
   "detail": {
     "label": "Chi tiết kênh",
-    "placeholder": "Chọn một kênh trong danh sách để xem chi tiết.",
     "notFound": "Không tìm thấy kênh này.",
     "loadError": "Không tải được thông tin kênh.",
     "live": "Đang live",

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { InfoIcon, LockIcon, LockOpenIcon, TvIcon } from 'lucide-react'
+import { BadgeCheckIcon, InfoIcon, LockIcon, LockOpenIcon, TvIcon } from 'lucide-react'
 import { DetailError, DetailPanel, DetailSkeleton, Field, Section } from '@/components/admin/detail-panel'
-import { Badge } from '@/components/ui/badge'
+import { StatusPill } from '@/components/admin/status-pill'
 import { Button } from '@/components/ui/button'
 import { isApiError } from '@/lib/api-error'
 import { formatDateTime } from '@/lib/format'
@@ -46,7 +46,7 @@ export function UserDetailPanel({ id, onClose }: { id: string; onClose: () => vo
           <span className="text-body-md text-muted-foreground">@{user.username}</span>
           <span className="mt-1 flex flex-wrap items-center gap-2" aria-live="polite">
             <AccountStatusBadge status={user.status} lockedUntil={user.lockedUntil} />
-            {applying && <Badge variant="secondary">{t('common:applying')}</Badge>}
+            {applying && <StatusPill tone="neutral">{t('common:applying')}</StatusPill>}
           </span>
         </div>
 
@@ -55,9 +55,14 @@ export function UserDetailPanel({ id, onClose }: { id: string; onClose: () => vo
             <Field label={t('detail.email')}>
               <span className="flex flex-wrap items-center gap-2">
                 <span className="break-all">{user.email}</span>
-                <Badge variant={user.emailVerified ? 'outline' : 'secondary'} className={user.emailVerified ? 'border-success/50 text-success' : undefined}>
-                  {user.emailVerified ? t('detail.verified') : t('detail.unverified')}
-                </Badge>
+                {user.emailVerified ? (
+                  <StatusPill tone="quiet">
+                    <BadgeCheckIcon className="text-success" aria-hidden />
+                    {t('detail.verified')}
+                  </StatusPill>
+                ) : (
+                  <StatusPill tone="warning">{t('detail.unverified')}</StatusPill>
+                )}
               </span>
             </Field>
             <Field label={t('detail.role')}>{t(`role.${accountRole(user)}`)}</Field>

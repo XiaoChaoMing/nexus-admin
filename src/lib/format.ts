@@ -1,9 +1,8 @@
 import { currentLocale } from '@/i18n'
 
+/** Full date-time of panels and messages; the one format beside the short table one ("20:30, 16/10/2026"). */
 export function formatDateTime(iso: string | null, locale = currentLocale()): string {
-  if (!iso) return ''
-
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+  return formatTimeDate(iso, {}, locale)
 }
 
 /**
@@ -53,14 +52,15 @@ export function formatCount(value: number, locale = currentLocale()): string {
   return new Intl.NumberFormat(locale).format(value)
 }
 
-/** Day and month with the time, for table cells ("16/10 · 20:30"). */
-export function formatShortDateTime(iso: string | null, locale = currentLocale()): string {
+/** Day and month with the time, for table cells ("16/10 · 20:30"); the year only when it is not this year. */
+export function formatShortDateTime(iso: string | null, locale = currentLocale(), now = new Date()): string {
   if (!iso) return ''
   const date = new Date(iso)
+  const otherYear = date.getFullYear() !== now.getFullYear()
   // vi-VN writes "16-10" for day + month alone; keep the locale's order with a slash ("16/10", "10/16").
-  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' })
+  const day = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: otherYear ? 'numeric' : undefined })
     .formatToParts(date)
-    .filter((p) => p.type === 'day' || p.type === 'month')
+    .filter((p) => p.type === 'day' || p.type === 'month' || p.type === 'year')
     .map((p) => p.value)
     .join('/')
   const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date)

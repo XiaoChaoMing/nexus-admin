@@ -2,7 +2,7 @@ import { useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatDateTime } from '@/lib/format'
+import { formatShortDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { StatusBadge } from '@/features/applications/components/status-badge'
 import { VerifiedBadge } from '@/features/applications/components/verified-badge'
@@ -22,7 +22,7 @@ type ApplicationsTableProps = {
 }
 
 const th = 'h-10 px-3 text-left text-label-sm font-semibold text-muted-foreground whitespace-nowrap'
-const td = 'px-3 py-3 align-middle'
+const td = 'px-3 py-2 align-middle'
 
 /**
  * Oldest first. Rows use a roving tabindex: Tab enters the table on the selected (or first) row,
@@ -138,7 +138,7 @@ export function ApplicationsTable({
                       <VerifiedBadge verified={app.user.emailVerified} />
                     </td>
                     <td className={cn(td, 'whitespace-nowrap text-muted-foreground')}>
-                      <time dateTime={app.createdAt}>{formatDateTime(app.createdAt)}</time>
+                      <time dateTime={app.createdAt}>{formatShortDateTime(app.createdAt)}</time>
                     </td>
                     <td className={td}>
                       <StatusBadge status={app.status} />

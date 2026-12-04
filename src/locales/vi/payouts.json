@@ -3,7 +3,7 @@
   "subtitle": "Duyệt chuyển yêu cầu sang Đang chi trả; chuyển khoản thủ công rồi bấm Đã chi kèm mã giao dịch. Danh sách tự làm mới mỗi 30 giây.",
   "status": {
     "REQUESTED": "Chờ duyệt",
-    "APPROVED": "Đã duyệt",
+    "APPROVED": "Đang chi trả",
     "PROCESSING": "Đang chi trả",
     "PAID": "Đã chi trả",
     "REJECTED": "Bị từ chối",
@@ -13,7 +13,6 @@
     "label": "Trạng thái yêu cầu",
     "REQUESTED": "Chờ duyệt",
     "REQUESTED_count": "Chờ duyệt ({{count}})",
-    "APPROVED": "Đã duyệt",
     "PROCESSING": "Đang chi trả",
     "PAID": "Đã chi trả",
     "REJECTED": "Bị từ chối",
@@ -38,7 +37,6 @@
   },
   "detail": {
     "label": "Chi tiết yêu cầu rút tiền",
-    "placeholder": "Chọn một yêu cầu trong danh sách để xem chi tiết.",
     "notFound": "Không tìm thấy yêu cầu này.",
     "loadError": "Không tải được yêu cầu.",
     "requestedAt": "Yêu cầu lúc {{time}}",

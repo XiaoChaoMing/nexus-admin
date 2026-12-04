@@ -37,7 +37,6 @@
   "detail": {
     "label": "Application details",
     "close": "Close details",
-    "placeholder": "Select an application to see its details.",
     "notFound": "This application was not found.",
     "loadError": "Could not load the application.",
     "account": "Account",
@@ -51,7 +50,6 @@
     "birthDateWithAge": "{{date}} ({{age}})",
     "note": "Note",
     "noNote": "No note",
-    "status": "Status",
     "submittedAt": "Submitted",
     "reviewedAt": "Reviewed",
     "rejectReason": "Rejection reason",

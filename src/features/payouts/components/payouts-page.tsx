@@ -95,7 +95,6 @@ export function PayoutsPage() {
       </Tabs>
 
       <MasterDetail
-        placeholder={t('detail.placeholder')}
         onClose={close}
         table={
           <DataTable

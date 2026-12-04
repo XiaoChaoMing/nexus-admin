@@ -1,19 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
+import { StatusPill } from '@/components/admin/status-pill'
 import type { ChannelStatus } from '@/features/channels/types'
 
-/** Kênh: Hoạt động (green) · Tạm ngưng (red), always with text. */
+/** Kênh: Hoạt động (quiet) · Tạm ngưng (red), always with text. */
 export function ChannelStatusBadge({ status }: { status: ChannelStatus }) {
   const { t } = useTranslation('channels')
 
-  return status === 'ACTIVE' ? (
-    <Badge variant="outline" className="border-success/50 text-success" data-status="ACTIVE">
-      {t('status.ACTIVE')}
-    </Badge>
-  ) : (
-    <Badge variant="outline" className="border-destructive/60 text-destructive-text" data-status="SUSPENDED">
-      {t('status.SUSPENDED')}
-    </Badge>
+  return (
+    <StatusPill tone={status === 'ACTIVE' ? 'quiet' : 'destructive'} data-status={status}>
+      {t(status === 'ACTIVE' ? 'status.ACTIVE' : 'status.SUSPENDED')}
+    </StatusPill>
   )
 }
 

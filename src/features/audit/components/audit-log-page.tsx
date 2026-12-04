@@ -6,7 +6,7 @@ import { DataTable, type Column } from '@/components/admin/data-table'
 import { FilterBar, FilterInput, FilterSelect } from '@/components/admin/filter-bar'
 import { AdminPage } from '@/components/admin/page-layout'
 import { Button } from '@/components/ui/button'
-import { formatDateTime } from '@/lib/format'
+import { formatShortDateTime } from '@/lib/format'
 import { useErrorMessage } from '@/features/session/hooks/use-error-message'
 import { useAuditLog } from '@/features/audit/hooks/use-audit'
 import { useAuditLabels } from '@/features/audit/hooks/use-audit-labels'
@@ -151,7 +151,7 @@ export function AuditLogPage() {
     {
       id: 'createdAt',
       header: t('table.createdAt'),
-      cell: (e) => <time dateTime={e.createdAt}>{formatDateTime(e.createdAt)}</time>,
+      cell: (e) => <time dateTime={e.createdAt}>{formatShortDateTime(e.createdAt)}</time>,
       className: 'whitespace-nowrap text-muted-foreground',
     },
     { id: 'actor', header: t('table.actor'), cell: (e) => (e.actor ? `@${e.actor.username}` : t('system')), className: 'max-w-40 truncate' },

@@ -62,7 +62,6 @@
   },
   "detail": {
     "label": "Chi tiết đơn",
-    "placeholder": "Chọn một đơn trong danh sách để xem chi tiết.",
     "notFound": "Không tìm thấy đơn này trong danh sách cần xem lại.",
     "loadError": "Không tải được đơn.",
     "order": "Đơn",

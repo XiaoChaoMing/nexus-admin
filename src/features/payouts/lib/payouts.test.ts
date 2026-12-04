@@ -16,7 +16,7 @@ const money = (amount: number) => ({ amount, currency: 'VND' })
 describe('payout tab in the URL', () => {
   it('defaults to the pending queue and drops unknown values', () => {
     expect(parsePayoutTab(new URLSearchParams())).toBe('REQUESTED')
-    expect(parsePayoutTab(new URLSearchParams('status=APPROVED'))).toBe('APPROVED')
+    expect(parsePayoutTab(new URLSearchParams('status=APPROVED'))).toBe('REQUESTED')
     expect(parsePayoutTab(new URLSearchParams('status=ALL'))).toBe('ALL')
     expect(parsePayoutTab(new URLSearchParams('status=PROCESSING'))).toBe('PROCESSING')
     expect(parsePayoutTab(new URLSearchParams('status=FAILED'))).toBe('FAILED')
